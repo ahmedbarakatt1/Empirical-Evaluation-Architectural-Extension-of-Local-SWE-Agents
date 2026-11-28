@@ -36,7 +36,8 @@ class PrototypeTests(unittest.TestCase):
         schema = json.loads((here / "fixtures/file_editor_schema.json").read_text(encoding="utf-8"))
         tools = [{"type": "function", "function": {"name": "file_editor", "parameters": schema}}]
         for case, expected in (("django__django-13660", "invalid_arguments"),
-                               ("sympy__sympy-24213", "repaired_fenced_tool_call")):
+                               ("sympy__sympy-24213", "repaired_fenced_tool_call"),
+                               ("click-3678", "repaired_bare_tool_call")):
             with self.subTest(case=case):
                 path = root / "results/baseline-16k" / case / "events.jsonl"
                 event = json.loads(path.read_text(encoding="utf-8").splitlines()[2])
@@ -48,6 +49,11 @@ class PrototypeTests(unittest.TestCase):
                 result, decision = decode({"tools": tools}, response, "replay")
                 self.assertEqual(decision, expected)
                 self.assertEqual(result is None, expected == "invalid_arguments")
+                if case == "click-3678":
+                    original = json.loads(parts[0]["text"])
+                    call = json.loads(result)["choices"][0]["message"]["tool_calls"][0]["function"]
+                    self.assertEqual(call["name"], original["name"])
+                    self.assertEqual(json.loads(call["arguments"]), original["arguments"])
 
     def test_real_smoke_replayed(self):
         response = smoke()
@@ -73,7 +79,12 @@ class PrototypeTests(unittest.TestCase):
             "different function": text.replace('"add"', '"subtract"'), "unknown argument": text.replace('"a":', '"z":'),
             "wrong type": text.replace('"a": 2', '"a": true'), "missing required": text.replace('"a": 2,', ''),
             "duplicate key": text.replace('"a": 2', '"a": 1, "a": 2'), "two fences": text + "\n" + text,
-            "no JSON fence": text.removeprefix("```json\n").removesuffix("\n```"),
+            "bare with prose": '{"name":"add","arguments":{"a":2,"b":3}} Use that.',
+            "bare preceded by prose": 'Example: {"name":"add","arguments":{"a":2,"b":3}}',
+            "two bare objects": '{"name":"add","arguments":{"a":2,"b":3}}{}',
+            "extra envelope key": '{"name":"add","arguments":{"a":2,"b":3},"example":true}',
+            "bare invalid argument": '{"name":"add","arguments":{"a":2,"b":false}}',
+            "bare duplicate argument": '{"name":"add","arguments":{"a":2,"a":3,"b":3}}',
         }.items():
             with self.subTest(name=name):
                 reply = smoke()

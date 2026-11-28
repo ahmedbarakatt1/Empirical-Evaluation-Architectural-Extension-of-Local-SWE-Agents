@@ -1,4 +1,4 @@
-"""Conservative decoder for the fenced JSON envelope seen in the local smoke test."""
+"""Decode the standalone and fenced JSON tool envelopes observed in local runs."""
 
 import hashlib
 import json
@@ -45,12 +45,18 @@ def decode(request, response, request_hash):
         return None, "existing_call_or_refusal"
     content = msg.get("content")
     if not isinstance(content, str):
-        return None, "no_fenced_call"
-    match = re.fullmatch(r"```json[ \t]*\r?\n(.*?)\r?\n```", content.strip(), re.DOTALL)
-    if not match:
-        return None, "no_fenced_call"
+        return None, "no_tool_envelope"
+    envelope = content.strip()
+    if envelope.startswith("{"):
+        form = "bare"
+    else:
+        match = re.fullmatch(r"```json[ \t]*\r?\n(.*?)\r?\n```", envelope, re.DOTALL)
+        if not match:
+            return None, "no_tool_envelope"
+        form = "fenced"
+        envelope = match.group(1)
     try:
-        call = strict_json(match.group(1))
+        call = strict_json(envelope)
     except (ValueError, RecursionError):
         return None, "invalid_envelope"
     if (not isinstance(call, dict) or set(call) != {"name", "arguments"}
@@ -91,4 +97,4 @@ def decode(request, response, request_hash):
     message = {**msg, "content": None, "tool_calls": [tool_call]}
     accepted = {**choice, "message": message, "finish_reason": "tool_calls"}
     output = json.dumps({**response, "choices": [accepted]}, ensure_ascii=True, allow_nan=False).encode()
-    return output, "repaired_fenced_tool_call"
+    return output, f"repaired_{form}_tool_call"

@@ -1,0 +1,41 @@
+{
+  "instance_id": "click-3902",
+  "status": "unresolved",
+  "resolved": false,
+  "image": "sw403-click-tests:1",
+  "base_commit": "8abb77a8432e03ed14a95f972b44f905279415a7",
+  "merge_commit": "a46a95c733d0ed72f63cd2915f2bc4a09a7179f9",
+  "candidate_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "image_id": "sha256:2302fd5f1c2134145ec3de168caf0d3a38c47f4069cde4da5b29a4344854792f",
+  "control_status": "validated",
+  "fail_to_pass": [
+    "tests.test_formatting::test_help_formatter_keeps_words_whole[write_dl]",
+    "tests.test_formatting::test_help_formatter_keeps_words_whole[write_text]",
+    "tests.test_formatting::test_help_formatter_keeps_words_whole[write_usage]",
+    "tests.test_formatting::test_help_formatter_write_usage_keeps_arguments_whole[argument-wider-than-line]",
+    "tests.test_formatting::test_help_formatter_write_usage_keeps_arguments_whole[arguments-below-program-name]",
+    "tests.test_formatting::test_help_formatter_write_usage_keeps_arguments_whole[hyphenated-options]",
+    "tests.test_formatting::test_wrap_text_keeps_words_whole[hyphenated-word]",
+    "tests.test_formatting::test_wrap_text_keeps_words_whole[long-word]",
+    "tests.test_formatting::test_wrap_text_keeps_words_whole[styled-long-word]",
+    "tests.test_formatting::test_wrap_under_indent_wider_than_width_returns[wrap_text]"
+  ],
+  "controls_path": "../../../controls/click-3902",
+  "hidden_test_patch_sha256": "4d8b8be4427964213643971607255edebeafce87e1654d0503b07804e9ce975d",
+  "counts": {
+    "base": {
+      "failure": 10,
+      "pass": 2616,
+      "skipped": 25
+    },
+    "gold": {
+      "pass": 2626,
+      "skipped": 25
+    },
+    "candidate": {
+      "failure": 10,
+      "pass": 2616,
+      "skipped": 25
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "task": {
+    "instance_id": "click-3578",
+    "repo": "pallets/click",
+    "base_commit": "d9ff13369ac78d9acff693faa79f26badd566ab3",
+    "problem_statement": "Choices.get_metavar makes all choices look optional\n\nCreating a required parameter with a `Choice` type leads to confusing helpstrings.\r\n\r\nFrom https://en.wikipedia.org/wiki/Command-line_interface#Command_description_syntax \r\n\r\n> Built-in usage help and man pages commonly employ a small syntax to describe the valid command form:\r\n> * angle brackets for required parameters: `ping <hostname>`\r\n> * square brackets for optional parameters: `mkdir [-p] <dirname>`\r\n> * ellipses for repeated items: `cp <source1> [source2...] <dest>`\r\n> * vertical bars for choice of items: `netstat {-t|-u}`"
+  },
+  "model": "sw403-16k",
+  "base_url": "http://litellm:4000/v1",
+  "context": 16384,
+  "max_iterations": 12,
+  "system_prompt_profile": "compact",
+  "max_output_tokens": 160,
+  "instance_id": "click-3578",
+  "image_id": "sha256:765b8939fa3d6d5b1d7ef76d82c62f5a6934c2821f1813a98f892043449a5d4b",
+  "ollama_digest": "bb7b04af403878798469a829e9fcfdd95c9859e1c43b5e2a5f1bb983b560a5bf",
+  "timeout_seconds": 1200,
+  "started_utc": "2026-11-28T06:35:06.223565+00:00",
+  "timed_out": false,
+  "exit_code": 0,
+  "error": null,
+  "container_wall_seconds": 94.98500000001513,
+  "ended_utc": "2026-11-28T06:36:42.409935+00:00"
+}

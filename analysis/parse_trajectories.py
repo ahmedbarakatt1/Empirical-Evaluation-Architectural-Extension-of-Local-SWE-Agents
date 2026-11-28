@@ -30,6 +30,20 @@ def csvfile(path, columns, rows):
         writer.writerows(rows)
 
 
+def proxy_counts(folder):
+    log = folder / "proxy.log"
+    if not log.is_file():
+        return {"proxy_decisions": None, "proxy_repairs": None}
+    decisions = []
+    for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+        if line.startswith("{"):
+            record = json.loads(line)
+            if "decision" in record:
+                decisions.append(record["decision"])
+    return {"proxy_decisions": len(decisions),
+            "proxy_repairs": sum(value.startswith("repaired_") for value in decisions)}
+
+
 def signals(events):
     """These are review leads; faults printed by tests can also be the intended bug."""
     markers = [
@@ -95,6 +109,7 @@ def measure(folder, arm, track, task_id, out=ROOT, task=None):
            "prompt_tokens": metrics.get("prompt_tokens") if eligible else None,
            "completion_tokens": metrics.get("completion_tokens") if eligible else None,
            "wall_seconds": metrics.get("wall_seconds") if eligible else None}
+    row.update(proxy_counts(folder))
     reasons = list(signals(events))
     if run.get("timed_out"):
         reasons.append(("wall_time_limit", []))
