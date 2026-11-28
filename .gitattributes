@@ -9,3 +9,5 @@ Dockerfile* text eol=lf
 *.log -text
 *.xml -text
 *.pdf binary
+results/** -text
+practice/** -text

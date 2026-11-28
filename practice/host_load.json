@@ -1,0 +1,10 @@
+{
+  "observed_utc": "2026-11-28T06:18:37.7088871Z",
+  "scope": "during first compact 16K attempt",
+  "free_physical_memory_kib": 1088984,
+  "free_virtual_memory_kib": 6656772,
+  "pagefile_allocated_mib": 37856,
+  "pagefile_used_mib": 14553,
+  "windows_volume_free_bytes": 2485989376,
+  "model_volume_free_bytes": 78165192704
+}
