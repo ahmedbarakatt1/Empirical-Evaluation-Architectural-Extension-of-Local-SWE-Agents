@@ -1,6 +1,7 @@
 """Run one blind OpenHands attempt. Grade its patch separately with held-out tests."""
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -18,6 +19,80 @@ from pathlib import Path
 
 MODELS = {16384: 'sw403-16k', 32768: 'sw403-32k'}
 PUBLIC_FIELDS = ('instance_id', 'repo', 'base_commit', 'problem_statement')
+EVIDENCE = ('events.jsonl', 'candidate.patch', 'metrics.json')
+
+# Runs inside the same one-shot container after its three files appear. This
+# checks both ends of git's output pipe, including the writer inherited by git.
+CHECK_EVIDENCE = '''
+import hashlib, json, os, subprocess, sys
+from pathlib import Path
+
+files = [Path('/artifacts') / name for name in ('events.jsonl', 'candidate.patch', 'metrics.json')]
+targets = {str(path) for path in files}
+for fd in Path('/proc').glob('[0-9]*/fd/*'):
+    try:
+        target = os.readlink(fd)
+    except (FileNotFoundError, PermissionError, ProcessLookupError):
+        continue
+    if target in targets:
+        sys.exit(1)
+
+hashes = {}
+for path in files:
+    with path.open('rb') as stream:
+        hashes[path.name] = hashlib.file_digest(stream, 'sha256').hexdigest()
+with subprocess.Popen(['git', '-C', '/home/agent/work', 'diff', '--cached', '--binary',
+                       '--full-index', '--no-ext-diff', sys.argv[1], '--'],
+                      stdout=subprocess.PIPE) as diff:
+    patch_hash = hashlib.file_digest(diff.stdout, 'sha256').hexdigest()
+    if diff.wait() != 0 or patch_hash != hashes['candidate.patch']:
+        sys.exit(1)
+stats = json.loads(files[2].read_text())
+print(json.dumps({'sha256': hashes, 'sdk_execution_status': stats['execution_status'],
+                  'worker_result': 0 if stats['error'] is None else 1}))
+'''
+
+
+def finalized_evidence(name, base):
+    try:
+        probe = subprocess.run(['docker', 'exec', '-i', name, '/usr/local/bin/python3.12', '-', base],
+                               input=CHECK_EVIDENCE, text=True, capture_output=True, timeout=30)
+        if probe.returncode == 0:
+            return json.loads(probe.stdout)
+    except (OSError, subprocess.TimeoutExpired, ValueError):
+        pass
+    return None
+
+
+def wait_for_job(process, name, artifacts, run, log):
+    deadline = time.monotonic() + run['timeout_seconds']
+    first_ready = None
+    while process.poll() is None:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            run['timed_out'] = True
+            break
+        try:
+            return process.wait(timeout=min(10, remaining))
+        except subprocess.TimeoutExpired:
+            pass
+        if not all((artifacts / filename).is_file() for filename in EVIDENCE):
+            continue
+        if first_ready is None:
+            first_ready = time.monotonic()
+            continue
+        if time.monotonic() - first_ready < 15:
+            continue
+        receipt = finalized_evidence(name, run['task']['base_commit'])
+        if receipt is not None and process.poll() is None:
+            receipt['verified_utc'] = datetime.now(timezone.utc).isoformat()
+            receipt['reason'] = 'Evidence files closed and candidate reproduced from the frozen Git index.'
+            run['shutdown_receipt'] = receipt
+            break
+    if process.poll() is None:
+        grace = '30' if run['timed_out'] else '5'
+        subprocess.run(['docker', 'stop', '--time', grace, name], stdout=log, stderr=log)
+    return process.wait(timeout=60)
 
 
 def public_task(path):
@@ -64,7 +139,9 @@ def execute(args):
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     config = dict(task=task, model=MODELS[args.context], base_url=args.base_url,
-                  context=args.context, max_iterations=args.max_iterations)
+                  context=args.context, max_iterations=args.max_iterations,
+                  system_prompt_profile=args.prompt_profile,
+                  max_output_tokens=160 if args.prompt_profile == 'compact' else 512)
     # Record the local server's actual alias digest whenever its loopback port is exposed.
     digest = None
     try:
@@ -100,26 +177,32 @@ def execute(args):
             started = time.monotonic()
             with subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT) as process:
                 try:
-                    run['exit_code'] = process.wait(timeout=args.timeout)
-                except subprocess.TimeoutExpired:
-                    run['timed_out'] = True
-                    subprocess.run(['docker', 'stop', '--time', '30', name], stdout=log, stderr=log)
-                    run['exit_code'] = process.wait(timeout=60)
+                    run['exit_code'] = wait_for_job(process, name, artifacts, run, log)
                 finally:
                     run['container_wall_seconds'] = time.monotonic() - started
         except Exception as exc:
             run['error'] = str(exc)
         finally:
             subprocess.run(['docker', 'rm', '-f', name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            for filename in ('events.jsonl', 'candidate.patch', 'metrics.json'):
+            for filename in EVIDENCE:
                 source = artifacts / filename
                 if source.exists() and stat.S_ISREG(source.lstat().st_mode):
                     shutil.copyfile(source, out / filename)
+            if 'shutdown_receipt' in run:
+                for filename, expected in run['shutdown_receipt']['sha256'].items():
+                    saved = out / filename
+                    if saved.is_file():
+                        with saved.open('rb') as evidence:
+                            if hashlib.file_digest(evidence, 'sha256').hexdigest() == expected:
+                                continue
+                    run['error'] = f'Archived evidence hash differs for {filename}'
+                    break
             run['ended_utc'] = datetime.now(timezone.utc).isoformat()
             (out / 'run.json').write_text(json.dumps(run, indent=2) + '\n', encoding='utf-8')
     if run['error']:
         print(run['error'], file=sys.stderr)
-    return 0 if run['exit_code'] == 0 and not run['timed_out'] and not run['error'] else 1
+    result = run.get('shutdown_receipt', {}).get('worker_result', run['exit_code'])
+    return 0 if result == 0 and not run['timed_out'] and not run['error'] else 1
 
 
 def main():
@@ -128,6 +211,8 @@ def main():
     parser.add_argument('--out', required=True, type=Path, help='fresh attempt directory (must not exist)')
     parser.add_argument('--context', required=True, type=int, choices=MODELS)
     parser.add_argument('--image', default='sw403-agent:1.64.1', help='agent image with optional task-specific test dependencies')
+    parser.add_argument('--prompt-profile', choices=('stock', 'compact'), default='stock',
+                        help='use the same system prompt profile across all formal arms')
     parser.add_argument('--max-iterations', type=int, default=12)
     parser.add_argument('--timeout', type=int, default=1200, help='container wall-clock seconds')
     parser.add_argument('--repo-cache', type=Path, help='optional local Git repo containing the specified base')

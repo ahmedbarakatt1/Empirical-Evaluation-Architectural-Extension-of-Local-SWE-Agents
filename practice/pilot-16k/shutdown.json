@@ -1,0 +1,26 @@
+{
+  "record_type": "practice-run shutdown diagnostic",
+  "container": "sw403-job-00cf2a4976bc45aca0754d9c107fd620",
+  "observed_at_utc": "2026-11-28T06:13:10.5058357Z",
+  "reason": "The SDK had reported its inference timeout, and all raw outputs had been written several minutes before process exit. The operator requested container shutdown after checking the three files.",
+  "artifacts": [
+    {
+      "name": "metrics.json",
+      "bytes": 1074,
+      "final_write_utc": "2026-11-28T06:06:52.7581412Z",
+      "sha256": "f0eae1c3ea16fb735cde1f2e97c4af131a9bdba19e8100db907a16cd76100d8b"
+    },
+    {
+      "name": "events.jsonl",
+      "bytes": 23454,
+      "final_write_utc": "2026-11-28T06:06:49.5365504Z",
+      "sha256": "a5df6104d5b750a2ab0784d2383846379d7e3eec28c1212a3b23a0e7045a3391"
+    },
+    {
+      "name": "candidate.patch",
+      "bytes": 0,
+      "final_write_utc": "2026-11-28T06:07:04.6760352Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

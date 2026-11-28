@@ -1,0 +1,169 @@
+{
+  "record_type": "local runtime preflight",
+  "observed_at_utc": "2026-11-28T05:43:21.3430133+00:00",
+  "host": {
+    "system_model": "Dell G15 5510",
+    "os": "Microsoft Windows 11 Pro",
+    "os_build": "26300",
+    "cpu": "Intel(R) Core(TM) i5-10500H CPU @ 2.50GHz",
+    "physical_cores": 6,
+    "logical_cpus": 12,
+    "ram_bytes": 16944734208,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1650",
+      "vram_mib": 4096,
+      "driver": "610.60"
+    }
+  },
+  "docker": {
+    "desktop": "Docker Desktop 4.35.1 (173168)",
+    "engine": "27.3.1",
+    "client": "27.3.1",
+    "compose": "2.29.7-desktop.1",
+    "platform": "linux/amd64",
+    "vm_logical_cpus": 12,
+    "vm_ram_bytes": 8211582976
+  },
+  "ollama": {
+    "server_version": "0.9.6",
+    "image_manifest": "ollama/ollama@sha256:41cac4de8913952adc161777b5a241eaed84d49f2663e0f280ed960198beb099",
+    "image_id": "sha256:029391db139caf88be3125d86633fde6e713ae8865580df93ff56a5dd49da490",
+    "accelerator": "CPU only",
+    "network": "sw403-inference",
+    "models": [
+      {
+        "name": "qwen2.5-coder:1.5b",
+        "digest": "d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668",
+        "size_bytes": 986062089,
+        "family": "qwen2",
+        "parameters": "1.5B",
+        "quantization": "Q4_K_M",
+        "capabilities": [
+          "completion",
+          "tools",
+          "insert"
+        ],
+        "model_context_limit": 32768,
+        "parameter_settings": []
+      },
+      {
+        "name": "sw403-16k:latest",
+        "digest": "bb7b04af403878798469a829e9fcfdd95c9859e1c43b5e2a5f1bb983b560a5bf",
+        "size_bytes": 986062226,
+        "family": "qwen2",
+        "parameters": "1.5B",
+        "quantization": "Q4_K_M",
+        "capabilities": [
+          "completion",
+          "tools",
+          "insert"
+        ],
+        "model_context_limit": 32768,
+        "parameter_settings": [
+          "num_ctx                        16384",
+          "num_predict                    512",
+          "seed                           403",
+          "temperature                    0"
+        ]
+      },
+      {
+        "name": "sw403-32k:latest",
+        "digest": "7eb2fb8cc95f6866b860639010a163be630d017bd12e13d32b2ba3ff67ee73b8",
+        "size_bytes": 986062226,
+        "family": "qwen2",
+        "parameters": "1.5B",
+        "quantization": "Q4_K_M",
+        "capabilities": [
+          "completion",
+          "tools",
+          "insert"
+        ],
+        "model_context_limit": 32768,
+        "parameter_settings": [
+          "num_ctx                        32768",
+          "num_predict                    512",
+          "seed                           403",
+          "temperature                    0"
+        ]
+      }
+    ],
+    "weight_blob_sha256": "29d8c98fa6b098e200069bfb88b9508dc3e85586d20cba59f8dda9a808165104",
+    "loaded_models": [
+      {
+        "name": "sw403-16k:latest",
+        "digest": "bb7b04af403878798469a829e9fcfdd95c9859e1c43b5e2a5f1bb983b560a5bf",
+        "size_vram": 0,
+        "size": 1939128832,
+        "context_length": null
+      }
+    ]
+  },
+  "ollama_check_utc": "2026-11-28T05:54:17.763719+00:00",
+  "native_tool_smoke": {
+    "interface": "OpenAI-compatible /v1/chat/completions, requested from a separate Docker container on sw403-inference",
+    "model": "sw403-16k",
+    "request": "Call the add function with a=2 and b=3.",
+    "completion": {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "```json\n{\n  \"name\": \"add\",\n  \"arguments\": {\n    \"a\": 2,\n    \"b\": 3\n  }\n}\n```"
+      },
+      "finish_reason": "stop"
+    },
+    "usage": {
+      "prompt_tokens": 183,
+      "completion_tokens": 35,
+      "total_tokens": 218
+    }
+  },
+  "built_images": {
+    "sw403-agent:1.64.1": "sha256:aff4c91b399c5e85fc9a5f4b3e0073d06a3eb85c0913341b3deaee19f45d7900",
+    "sw403-litellm:1.108.3": "sha256:3caeb3c3be1c2bea775b7853be34c041daf02f4d612f4ff422a1e05ed74b822a",
+    "sw403-click-tests:1": "sha256:2302fd5f1c2134145ec3de168caf0d3a38c47f4069cde4da5b29a4344854792f"
+  },
+  "warm_decode_preflight": {
+    "duration_unit": "nanoseconds for Ollama duration fields",
+    "method": "One one-token warmup per alias and one capped fixed prompt per alias. Shared host, single observations. The 32K follow-up overlapped with a pilot request.",
+    "samples": {
+      "sw403-16k": {
+        "done_reason": "stop",
+        "prompt_eval_count": 38,
+        "prompt_eval_duration": 1737986995,
+        "eval_count": 30,
+        "eval_duration": 39377605144,
+        "load_duration": 639489141,
+        "total_duration": 41756933429,
+        "response": "Carrots\nBroccoli\nTomatoes\nCucumber\nSpinach\nPeas\nAsparagus\nPotatoes\nBeets\nOnions",
+        "elapsed_time_includes_warmup_seconds": 44.496,
+        "generated_tokens_per_second": 0.762,
+        "warmup_load_duration_ns": 828703187,
+        "request": {
+          "model": "sw403-16k",
+          "prompt": "List ten common vegetables, one per line.",
+          "stream": false,
+          "options": {
+            "num_predict": 64
+          }
+        },
+        "loaded_context_and_backend": [
+          {
+            "name": "sw403-16k:latest",
+            "size": 1939128832,
+            "size_vram": 0
+          }
+        ]
+      },
+      "sw403-32k": {
+        "one_token_warmup": "completed",
+        "configured_context_tokens": 32768,
+        "server_log_evidence": [
+          "llama_context: n_ctx_per_seq = 32768",
+          "[GIN] 2026/11/28 - 05:56:03 | 200 | 57.264174667s |    192.168.16.1 | POST     \"/api/generate\""
+        ],
+        "second_request_status": "client timeout after 240 s while the 16K OpenHands pilot occupied the single inference slot",
+        "generated_tokens_per_second": null
+      }
+    }
+  }
+}

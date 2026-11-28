@@ -1,0 +1,28 @@
+{
+  "sdk_version": "1.64.1",
+  "litellm_version": "1.108.3",
+  "execution_status": "error",
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "wall_seconds": 665.2533583209988,
+  "error": "ConversationRunError: Conversation run failed for id=23083a06-7d03-4f3c-87ce-1a0cd2b510e8: litellm.Timeout: APITimeoutError - Request timed out. Error_str: Request timed out. The model did not return a complete response within the LLM timeout of 600s (gave up after 1 attempt, 654s in total). Try a faster model, a shorter prompt (fewer tools or MCP servers), or a higher timeout in the LLM settings.",
+  "sdk_metrics": {
+    "model_name": "default",
+    "accumulated_cost": 0.0,
+    "max_budget_per_task": null,
+    "accumulated_token_usage": {
+      "model": "default",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 0,
+      "context_window": 0,
+      "per_turn_token": 0,
+      "response_id": ""
+    },
+    "costs": [],
+    "response_latencies": [],
+    "token_usages": []
+  }
+}

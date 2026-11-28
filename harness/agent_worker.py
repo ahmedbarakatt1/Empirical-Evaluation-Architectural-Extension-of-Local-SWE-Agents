@@ -17,6 +17,13 @@ from openhands.tools.terminal import TerminalTool
 
 OUTPUT = Path('/artifacts')
 WORK = Path('/home/agent/work')
+COMPACT_PROMPT = (
+    'You are OpenHands, an autonomous software engineer inside a disposable repository checkout. '
+    'Use the available tools to inspect the code and run a test that demonstrates the reported defect. '
+    'Make a focused source change, rerun the relevant tests and leave the patch in the worktree. '
+    'Read each tool result before choosing the next action. Call the finish tool when done and report '
+    'which tests you ran and any remaining failures.'
+)
 
 
 def git(*args, **kwargs):
@@ -37,7 +44,7 @@ def run():
     os.chdir(WORK)
     llm = LLM(usage_id='issue-agent', model='openai/' + job['model'],
               base_url=job['base_url'], api_key='local-only', temperature=0,
-              max_input_tokens=job['context'], max_output_tokens=512,
+              max_input_tokens=job['context'], max_output_tokens=job['max_output_tokens'],
               api_mode='chat', native_tool_calling=True, num_retries=0,
               input_cost_per_token=0, output_cost_per_token=0, timeout=600, stream=False)
     paths = [WORK / 'src', WORK] if (WORK / 'src').is_dir() else [WORK]
@@ -46,7 +53,8 @@ def run():
     if target_python.is_dir():
         env['PATH'] = str(target_python) + os.pathsep + os.environ['PATH']
     terminal = Tool(name=TerminalTool.name, params={'env': env})
-    agent = Agent(llm=llm, tools=[terminal, Tool(name=FileEditorTool.name)])
+    prompt = COMPACT_PROMPT if job.get('system_prompt_profile') == 'compact' else None
+    agent = Agent(llm=llm, tools=[terminal, Tool(name=FileEditorTool.name)], system_prompt=prompt)
     stats = {'sdk_version': version('openhands-sdk'), 'litellm_version': version('litellm'),
              'execution_status': 'error', 'prompt_tokens': None, 'completion_tokens': None,
              'wall_seconds': None, 'error': None}

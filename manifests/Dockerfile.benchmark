@@ -5,6 +5,8 @@ FROM python:3.8.20-slim-bookworm@sha256:314bc2fb0714b7807bf5699c98f0c73817e57979
 COPY suite-requirements.lock /tmp/requirements.lock
 RUN pip install --no-cache-dir --only-binary=:all: --require-hashes -r /tmp/requirements.lock \
     && sed -i '1s|/usr/local/bin/python|/opt/target-python/bin/python|' /usr/local/bin/pytest /usr/local/bin/py.test
+RUN sed -i '1s|/usr/local/bin/python|/opt/target-python/bin/python|' \
+    /usr/local/bin/pip /usr/local/bin/pip3 /usr/local/bin/pip3.8
 
 FROM ${AGENT_IMAGE}
 COPY --from=suite /usr/local /opt/target-python
