@@ -3,13 +3,16 @@
 import argparse
 import csv
 import json
+import os
 import re
 import statistics
+import sys
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ARMS = ("baseline-16k", "baseline-32k", "intervention-16k")
+sys.path.insert(0, str(ROOT / "harness"))
+from run_eval import ARMS, inspect_attempt, read_grade
 
 
 def load(path):
@@ -34,15 +37,34 @@ def signals(events):
         ("malformed_tool_call", r"(invalid (?:tool.*arguments|json)|jsondecodeerror|tool call.*parse error)"),
         ("missing_dependency_or_symbol", r"(modulenotfounderror|cannot import name|attributeerror:)"),
         ("sandbox_error", r"(out of memory|permission denied|no space left on device)"),
+        ("inference_timeout", r"(LLMTimeoutError|APITimeoutError|litellm\.Timeout)"),
     ]
     consecutive = []
-    for index, event in enumerate(events, 1):
+    for index, event in events:
         kind = event.get("kind")
         if kind == "ActionEvent":
-            signature = (event.get("tool_name"), json.dumps(event.get("action"), sort_keys=True))
+            action = event.get("action")
+            if action is None:
+                yield "non_executable_tool_call", [index]
+                action = (event.get("tool_call") or {}).get("function")
+            signature = (event.get("tool_name"), json.dumps(action, sort_keys=True))
             consecutive.append((signature, index))
             if len(consecutive) >= 3 and len({r[0] for r in consecutive[-3:]}) == 1:
                 yield "repeated_action", [r[1] for r in consecutive[-3:]]
+        if kind == "MessageEvent" and event.get("source") == "agent":
+            message = event.get("llm_message") or {}
+            for part in message.get("content") or []:
+                if not isinstance(part, dict):
+                    continue
+                content = part.get("text", "").strip()
+                fenced = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", content, re.DOTALL | re.IGNORECASE)
+                try:
+                    obj = json.loads(fenced.group(1) if fenced else content)
+                except ValueError:
+                    continue
+                if isinstance(obj, dict) and isinstance(obj.get("name"), str) and "arguments" in obj:
+                    yield "tool_call_returned_as_text", [index]
+                    break
         if kind in {"ObservationEvent", "AgentErrorEvent", "ConversationErrorEvent", "UserRejectObservation"}:
             content = json.dumps(event.get("observation", event.get("error", event)), ensure_ascii=False)
             for label, pattern in markers:
@@ -50,37 +72,68 @@ def signals(events):
                     yield label, [index]
 
 
-def measure(folder, arm, track, task_id):
-    run = load(folder / "run.json")
-    grade = load(folder / "grading" / "grade.json")
-    metrics = load(folder / "metrics.json")
-    trajectory = folder / "events.jsonl"
-    events = [json.loads(line) for line in trajectory.read_text(encoding="utf-8").splitlines()
-              if line.strip()] if trajectory.exists() else []
-    actions = sum(e.get("kind") == "ActionEvent" for e in events)
+def measure(folder, arm, track, task_id, out=ROOT, task=None):
+    run, metrics, events, status, problem_ref = inspect_attempt(folder)
+    if status == "ready" and arm in ARMS:
+        context, url = ARMS[arm]
+        public = run.get("task") or {}
+        matches_task = public.get("instance_id") == task_id
+        if task:
+            matches_task = matches_task and all(public.get(k) == task[k] for k in
+                                                ("repo", "base_commit", "problem_statement"))
+        if (not matches_task or run.get("system_prompt_profile") != "compact" or run.get("max_output_tokens") != 160 or
+                (run.get("context"), run.get("base_url")) != (context, url)):
+            status, problem_ref = "incompatible_run", "run.json"
+    eligible = status == "ready"
+    grade = read_grade(folder, task_id) if eligible else {}
+    actions = sum(e.get("kind") == "ActionEvent" for _, e in events)
     resolved = grade.get("resolved")
-    if run and not events:
-        resolved = None
-    row = {"arm": arm, "track": track, "instance_id": task_id, "started": bool(run),
-           "grade_status": grade.get("status", "ungraded" if run else "missing"),
-           "resolved": resolved, "steps": actions if events else None,
-           "prompt_tokens": metrics.get("prompt_tokens"), "completion_tokens": metrics.get("completion_tokens"),
-           "wall_seconds": metrics.get("wall_seconds")}
+    row = {"arm": arm, "track": track, "instance_id": task_id,
+           "started": bool(run) or (folder / "agent.log").is_file(),
+           "grade_status": grade.get("status", status),
+           "resolved": resolved, "steps": actions if eligible else None,
+           "prompt_tokens": metrics.get("prompt_tokens") if eligible else None,
+           "completion_tokens": metrics.get("completion_tokens") if eligible else None,
+           "wall_seconds": metrics.get("wall_seconds") if eligible else None}
     reasons = list(signals(events))
+    if run.get("timed_out"):
+        reasons.append(("wall_time_limit", []))
+    if metrics.get("execution_status") == "stuck":
+        reasons.append(("sdk_stuck", []))
+    if (folder / "candidate.patch").is_file() and not (folder / "candidate.patch").stat().st_size and eligible:
+        reasons.append(("no_candidate_patch", []))
+    if not eligible and status != "missing":
+        reasons.append((status, []))
+    if grade.get("status") in {"error", "grader_error", "invalid_grade"}:
+        reasons.append((grade["status"], []))
     if resolved is False and not reasons:
-        if not (folder / "candidate.patch").read_bytes().strip():
-            reasons.append(("no_candidate_patch", []))
-        elif run.get("timed_out"):
-            reasons.append(("wall_time_limit", []))
-        else:
-            reasons.append(("failed_tests_require_review", []))
+        reasons.append(("failed_tests_require_review", []))
     review = None
-    if resolved is False or (run and resolved is None):
+    if resolved is not True and status != "missing":
         refs = [f"events.jsonl#L{line}" for _, lines in reasons for line in lines]
+        for ref in (problem_ref, "run.json" if run.get("timed_out") else None,
+                    "metrics.json" if metrics.get("execution_status") == "stuck" else None,
+                    "candidate.patch" if any(r[0] == "no_candidate_patch" for r in reasons) else None,
+                    "grading/grade.json", "grading/candidate/pytest.log",
+                    "agent.log" if not refs else None):
+            if ref and (folder / ref.split("#", 1)[0]).is_file():
+                refs.append(ref)
+        if isinstance(grade.get("evidence"), str):
+            grading = (folder / "grading").resolve()
+            detail = (grading / grade["evidence"]).resolve()
+            if detail.is_relative_to(grading) and detail.is_file():
+                refs.append(detail.relative_to(folder.resolve()).as_posix())
+        def link(ref):
+            file, _, anchor = ref.partition("#")
+            target = (folder / file).resolve()
+            try:
+                value = Path(os.path.relpath(target, out.resolve())).as_posix()
+            except ValueError:  # Different Windows drives cannot share a relative link.
+                value = target.as_uri()
+            return value + ("#" + anchor if anchor else "")
         review = {"arm": arm, "instance_id": task_id,
                   "automatic_signals": " | ".join(dict.fromkeys(label for label, _ in reasons)),
-                  "evidence": " | ".join(dict.fromkeys(refs)) or (
-                      "grading/grade.json" if grade else "agent.log"),
+                  "evidence": " | ".join(link(ref) for ref in dict.fromkeys(refs)),
                   "manual_root_cause": "", "reviewer_rationale": ""}
     return row, review
 
@@ -90,13 +143,13 @@ def summarize(rows):
     wins = [r for r in graded if r["resolved"]]
     summary = {"planned": len(rows), "started": sum(r["started"] for r in rows),
                "graded": len(graded), "resolved": len(wins),
-               "pass_at_1": len(wins) / len(rows) if len(graded) == len(rows) else None,
+               "pass_at_1": len(wins) / len(rows) if rows and len(graded) == len(rows) else None,
                "mean_steps_resolved": mean([r["steps"] for r in wins if r["steps"] is not None])}
     for name in ("steps", "prompt_tokens", "completion_tokens", "wall_seconds"):
         values = [r[name] for r in rows if r[name] is not None]
         summary[name + "_observed_n"] = len(values)
         if "tokens" in name:
-            summary["total_" + name] = sum(values) if len(values) == len(rows) else None
+            summary["total_" + name] = sum(values) if rows and len(values) == len(rows) else None
         else:
             summary["mean_" + name] = mean(values)
     return summary
@@ -108,17 +161,21 @@ def main():
     p.add_argument("--out", type=Path, required=True, help="Fresh analysis directory.")
     p.add_argument("--reviews", type=Path, help="Completed copy of a prior failure_taxonomy.csv.")
     args = p.parse_args()
-    tasks = [(track, task["instance_id"]) for track, name in (
+    tasks = [(track, task) for track, name in (
         ("benchmark", "assigned_instances"), ("live", "live_repo_manifest"))
         for task in load(ROOT / "manifests" / (name + ".json"))["instances"]]
+    if (len({task["instance_id"] for _, task in tasks}) != 8 or
+            any(sum(t == track for t, _ in tasks) != 4 for track in ("benchmark", "live"))):
+        p.error("Each track must contain four distinct IDs, unique across the two manifests.")
     rows, failures = [], []
     reviewed = {}
     if args.reviews:
         with args.reviews.open(encoding="utf-8-sig", newline="") as file:
             reviewed = {(r["arm"], r["instance_id"]): r for r in csv.DictReader(file)}
     for arm in ARMS:
-        for track, key in tasks:
-            row, review = measure(args.results / arm / key, arm, track, key)
+        for track, task in tasks:
+            key = task["instance_id"]
+            row, review = measure(args.results / arm / key, arm, track, key, args.out, task)
             rows.append(row)
             if review:
                 previous = reviewed.get((arm, key), {})
@@ -129,7 +186,7 @@ def main():
                (group == "all" or r["track"] == group)]) for group in ("all", "benchmark", "live")}
                for arm in ARMS}
     summary["paired"] = {}
-    for left, right in ((ARMS[0], ARMS[1]), (ARMS[0], ARMS[2])):
+    for left, right in (("baseline-16k", "baseline-32k"), ("baseline-16k", "intervention-16k")):
         pairs = [(a["resolved"], b["resolved"]) for a, b in zip(
             [r for r in rows if r["arm"] == left], [r for r in rows if r["arm"] == right])]
         scored = [(a, b) for a, b in pairs if a is not None and b is not None]
@@ -137,7 +194,7 @@ def main():
             "planned_pairs": len(pairs), "graded_pairs": len(scored),
             "gained": sum(not a and b for a,b in scored), "lost": sum(a and not b for a,b in scored),
             "delta_percentage_points": 100 * sum(int(b)-int(a) for a,b in scored) / len(pairs)
-            if len(scored) == len(pairs) else None}
+            if pairs and len(scored) == len(pairs) else None}
     args.out.mkdir(parents=True, exist_ok=False)
     csvfile(args.out / "runs.csv", rows[0].keys(), rows)
     csvfile(args.out / "failure_taxonomy.csv", ["arm", "instance_id", "automatic_signals", "evidence",

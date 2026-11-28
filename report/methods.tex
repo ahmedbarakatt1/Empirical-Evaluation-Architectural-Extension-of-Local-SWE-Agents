@@ -1,0 +1,63 @@
+\section{Experimental design}
+\subsection{A paired test of context capacity}
+The experiment asks whether doubling the available context changes which issues a small local coding model resolves. Each task defines a block. The paired baseline arms supply the same issue text, Git tree, tools, model weights and decoding settings. The sole intended difference is a cap of 16,384 or 32,768 tokens, applied in both Ollama and the SDK. A third arm retains the 16K setting to estimate the effect of an intervention. Each task receives one autonomous attempt in each arm.
+
+Temperature is zero, the model seed is 403, and each formal completion has a 160-token request cap under a 512-token model ceiling. An attempt permits twelve agent iterations and up to twenty minutes of container wall time. The iteration limit constrains cycles of the agent loop. One iteration can produce multiple tool actions. Sequential dispatch limits contention between experimental jobs on the laptop. The second baseline reverses the order of the first. The first request can still incur model-loading and prompt-cache costs.
+
+\subsection{Sampling and task selection}
+The benchmark population consists of the 300 test instances in a fixed revision of SWE-bench Lite~\cite{swebench}. The sampler first verifies the digest of the downloaded Parquet file. For each instance, it hashes the literal university ID, a null delimiter and the case-sensitive instance identifier. Selecting the four smallest hashes yields a deterministic draw without replacement that is invariant to the dataset's row order. Two of the selected issues come from SymPy, one from Django and one from Requests. The two SymPy issues exercise different subsystems.
+
+For the live track, the selected project is Click, a Python command-line library with an automated pytest suite. Four merged fixes fall within the six calendar months ending on 28 November 2026. Each has a linked issue, production code changes and a regression test change. The merge commit's first parent supplies the buggy tree. This distinction matters for pull requests with multiple commits or a target branch that changed during review. The agent sees the linked issue title and body. The evaluator retains the test patch and maintainer changes.
+
+\begin{table}[!t]\centering
+\caption{Issue selection and independent behavior checks}
+\footnotesize
+\begin{tabular}{ll}\hline
+Instance or PR & Behavior under examination\\\hline
+Django 13660 & Name visibility in shell command functions\\
+SymPy 24213 & Equivalent dimensions in a sum\\
+SymPy 22005 & Infinite solutions in a polynomial system\\
+Requests 3362 & Unicode in a streamed response\\
+Click 3578 & Optional arguments shown with extra brackets\\
+Click 3653 & ANSI escape codes in confirmation prompts\\
+Click 3678 & User parameters named \texttt{help}\\
+Click 3902 & Line wrapping inside hyphenated options\\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Agent, inference and artifact capture}
+OpenHands~\cite{openhands} runs locally inside an unprivileged container. Its tools are a file editor and a terminal. A separate engineering pilot used the stock prompt. Before starting the formal comparison, the experiment fixed a compact instruction prompt for all arms to reduce CPU prefill cost. The native SDK tool schemas and original issue text remain part of every request. The host constructs a shallow Git input with the supplied base as the only visible commit. The worker verifies the exact SHA after cloning, removes the remote and runs in that working copy. It receives no grader mount or Docker socket. The isolated job network reaches LiteLLM, which forwards OpenAI-compatible requests to local Ollama. The model never receives hidden test outcomes during an attempt. Figure~\ref{fig:arch} shows the evaluation boundary.
+
+The model is Qwen2.5-Coder 1.5B~\cite{qwen}, quantized to Q4\_K\_M. Its size is a practical constraint on this machine. The host is a Dell G15 5510 with a six-core, twelve-thread Intel Core i5-10500H, 16,944,734,208 bytes of installed RAM and a GeForce GTX 1650 with 4 GiB of VRAM. Docker Desktop 4.35.1 uses Linux containers, Engine 27.3.1 and an 8,211,582,976-byte VM memory budget. The OpenHands SDK worker uses a separate Python environment from the historical projects' test interpreter. The machine and image fingerprints accompany the evidence.
+
+\begin{figure}[!t]\centering
+\small
+\begin{tabular}{c}
+\fbox{\strut Issue body and first-parent Git checkout}\\[-1pt]
+$\downarrow$\\[-1pt]
+\fbox{\strut OpenHands in Docker: terminal and editor}\\[-1pt]
+$\updownarrow$ \quad \textit{messages, tool calls and observations}\\[-1pt]
+\fbox{\strut Baseline route or treatment middleware}\\[-1pt]
+$\updownarrow$\\[-1pt]
+\fbox{\strut LiteLLM OpenAI endpoint $\leftrightarrow$ Ollama}\\[4pt]
+\hline\\[-6pt]
+Agent events and patch $\longrightarrow$ independent grader\\
+Withheld tests $\longrightarrow$ verdict and raw test log
+\end{tabular}
+\caption{The agent receives the issue and editable source. Only the evaluator sees withheld tests and reference changes.}
+\label{fig:arch}
+\end{figure}
+
+On every SDK callback the worker serializes the native event directly to JSON Lines. After the conversation finishes or raises an exception it records the SDK metrics and produces a binary-capable Git diff against the original base. Anchoring the diff to the original SHA also captures changes an agent may have staged or committed. The checkout, model alias, image ID, iteration cap, timeout and timestamps are recoverable from the host run record.
+
+\subsection{Independent grading}
+The two tracks use different scoring programs. The standard track uses the official SWE-bench evaluator with the selected snapshot and pinned instance image digests. That evaluator applies each candidate and checks the benchmark's fail-to-pass and pass-to-pass tests. An infrastructure failure has an unknown resolution status. An empty prediction is an unresolved SWE-bench instance under the official grading convention.
+
+The Click evaluator constructs an independent tree using a temporary Git index. It applies the withheld test changes from the PR, then adds only the candidate's changes under the production package. The original candidate diff, including any reproduction scripts, stays in the evidence. An offline container installs this reconstructed package and runs Click's complete default pytest suite. Each control and candidate receives its own container. Opt-in stress tests are deselected by the project's own pytest configuration.
+
+Calibration requires at least one failing test on the buggy base and a clean run with the maintainer's production changes. The candidate must pass the suite and every case observed passing on the gold control. This extra membership check prevents a missing or skipped regression test from yielding a false success. The test patch digest, grader image ID, resolved commit pair, raw pytest output and JUnit XML identify the scoring environment. A stored calibration is reusable only if its identifiers and XML checksums match.
+
+\subsection{Measurements}
+Pass@1 is the number of resolved issues divided by the eight assigned issues per arm. An incomplete arm has no reported rate. Mean steps to completion uses the number of SDK action events on resolved attempts. It is undefined if the arm resolves nothing. Mean steps across recorded attempts supplies a separate description of work expended on failures. A terminal call that launches a long-running process still counts as one action. Latency spans issue delivery through return or exception from the conversation loop and uses a monotonic clock.
+
+Prompt and completion tokens are summed from SDK usage. Missing usage has an unknown value. The comparison of two arms is paired by issue. If an intervention gains $g$ and loses $\ell$ previously resolved issues, its change in percentage points is $100(g-\ell)/8$. With only eight tasks, one changed verdict moves the rate by 12.5 points. The paper therefore reports which individual issues change outcome as well as the aggregate.

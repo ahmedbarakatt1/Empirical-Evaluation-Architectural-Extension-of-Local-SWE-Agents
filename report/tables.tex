@@ -1,0 +1,24 @@
+\newcommand{\scoretable}{\begin{tabular}{lrrrr}
+\hline
+Arm & Graded & Solved & Pass@1 & Steps$^a$ \\
+16K & 0/8 & 0 & --- & --- \\
+32K & 0/8 & 0 & --- & --- \\
+16K + tool & 0/8 & 0 & --- & --- \\\hline
+\end{tabular}}
+
+\newcommand{\costtable}{\begin{tabular}{lrrr}
+\hline
+Arm & Prompt & Output & Seconds$^b$ \\
+16K & --- & --- & --- \\
+32K & --- & --- & --- \\
+16K + tool & --- & --- & --- \\\hline
+\end{tabular}}
+
+\newcommand{\controltable}{\begin{tabular}{rrrr}
+\hline
+PR & Failing on base & Passing on gold & Gold failures \\
+3578 & 2 & 1658 & 0 \\
+3653 & 2 & 1681 & 0 \\
+3678 & 10 & 1902 & 0 \\
+3902 & 10 & 2626 & 0 \\\hline
+\end{tabular}}

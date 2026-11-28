@@ -45,9 +45,11 @@ flowchart LR
   G --> E[Verdict and test logs]
 ```
 
-Option B compares 16,384 and 32,768 context tokens using the same 1.5B model. Both use native tools, temperature 0, model seed 403, up to 512 predicted tokens per call, 12 agent iterations and a 1,200-second container time limit. The treatment arm pairs against the 16K baseline. Each arm has one attempt per issue. Dispatch is sequential within each arm. The 32K arm reverses task order. Retrieval, image building and independent grading are outside the reported agent latency. The budget is deliberately modest for the local 4 GiB GPU / CPU-class setup.
+Option B compares 16,384 and 32,768 context tokens using the same 1.5B model. Both use native tools, temperature 0, model seed 403, a 160-token request limit per formal completion (512-token model ceiling), 12 agent iterations and a 1,200-second container time limit. The treatment arm pairs against the 16K baseline. Each arm has one attempt per issue. Dispatch is sequential within each arm. The 32K arm reverses task order. Retrieval, image building and independent grading are outside the reported agent latency. The budget is deliberately modest for the local 4 GiB GPU / CPU-class setup.
 
 The agent receives an internally networked container, a depth-one checkout and four public task fields. Hidden regression patches, maintainer fixes and official benchmark grading data stay in the evaluator. A Git diff against the supplied base includes tracked changes and newly created files. SDK events, token counters, latency and the candidate patch are captured before independent grading.
+
+The separate stock-prompt pilot exposed a 15,851-character SDK system prompt before the tool schemas on a CPU-only server. All formal arms use the same compact SDK prompt, fixed before the first scored attempt. The stock pilot is excluded from their timing, tokens and Pass@1.
 
 ## Setup and execution
 

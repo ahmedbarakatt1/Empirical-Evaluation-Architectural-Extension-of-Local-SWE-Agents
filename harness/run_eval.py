@@ -1,6 +1,7 @@
 """Run a fixed paired experimental arm across the two manifests, one task at a time."""
 
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
@@ -16,6 +17,77 @@ ARMS = {"baseline-16k": (16384, "http://litellm:4000/v1"),
 BLIND = ("instance_id", "repo", "base_commit", "problem_statement")
 
 
+def inspect_attempt(folder):
+    """Read and qualify immutable raw artifacts for both grading and reporting."""
+    run, metrics, events = {}, {}, []
+    def result(status, reference=None):
+        return run, metrics, events, status, reference
+
+    if not folder.is_dir():
+        return result("missing")
+    for name in ("run.json", "metrics.json", "events.jsonl"):
+        path = folder / name
+        if not path.is_file():
+            if name == "metrics.json":
+                continue  # Interrupted attempts can still have recorded model responses.
+            fallback = next((p for p in ("run.json", "agent.log") if (folder / p).is_file()), None)
+            return result("incomplete_evidence", fallback)
+        line_no = None
+        try:
+            with path.open(encoding="utf-8-sig") as stream:
+                if name == "events.jsonl":
+                    for line_no, line in enumerate(stream, 1):
+                        if line.strip():
+                            value = json.loads(line)
+                            if not isinstance(value, dict) or not value.get("kind"):
+                                raise ValueError("SDK event lacks a kind")
+                            events.append((line_no, value))
+                else:
+                    value = json.load(stream)
+                    if not isinstance(value, dict):
+                        raise ValueError("Expected a JSON object")
+                    if name == "run.json":
+                        run = value
+                    else:
+                        metrics = value
+        except (ValueError, OSError) as exc:
+            print(f"{path}: {exc}", file=sys.stderr)
+            return result("invalid_evidence", name + (f"#L{line_no}" if line_no else ""))
+    has_response = any(
+        (e.get("source") == "agent" and e["kind"] in ("MessageEvent", "ActionEvent"))
+        for _, e in events
+    )
+    has_usage = any(isinstance(metrics.get(key), (int, float)) and metrics[key] > 0
+                    for key in ("prompt_tokens", "completion_tokens"))
+    if not events and has_usage:
+        return result("incomplete_evidence", "events.jsonl")
+    if not (has_response or has_usage):
+        return result("no_inference", "events.jsonl")
+    if not run or not (folder / "candidate.patch").is_file():
+        return result("incomplete_evidence", "run.json")
+    return result("ready")
+
+
+def read_grade(folder, key):
+    path = folder / "grading" / "grade.json"
+    if not path.is_file():
+        return {"status": "ungraded", "resolved": None}
+    try:
+        grade = json.loads(path.read_text(encoding="utf-8-sig"))
+        if (not isinstance(grade, dict) or grade.get("instance_id") != key or
+                "resolved" not in grade or type(grade["resolved"]) not in (bool, type(None))):
+            raise ValueError("Grade does not identify this task or a valid verdict")
+        expected = grade.get("patch_sha256") or grade.get("candidate_sha256")
+        if isinstance(grade["resolved"], bool):
+            actual = hashlib.sha256((folder / "candidate.patch").read_bytes()).hexdigest()
+            if actual != expected:
+                raise ValueError("Grade does not match the candidate patch")
+        return grade
+    except (ValueError, OSError) as exc:
+        print(f"{path}: {exc}", file=sys.stderr)
+        return {"status": "invalid_grade", "resolved": None}
+
+
 def invoke(name, *args):
     return subprocess.run([sys.executable, str(H / name), *map(str, args)]).returncode
 
@@ -26,6 +98,7 @@ def main():
     parser.add_argument("--cache-root", type=Path, required=True,
                         help="Source repositories stored by short name, e.g. click, django.")
     parser.add_argument("--benchmark-cache", type=Path, help="Optional separate root of per-instance shallow repos.")
+    parser.add_argument("--image-cache", type=Path, help="Optional drive-backed archive cache for benchmark grading.")
     parser.add_argument("--out", type=Path, default=ROOT / "results")
     parser.add_argument("--only", action="append", default=[], help="Limit to IDs, for recovery or staging.")
     parser.add_argument("--image-map", type=Path, help="JSON mapping repository or instance ID to worker image.")
@@ -36,7 +109,10 @@ def main():
     planned = []
     for track, filename in (("benchmark", "assigned_instances.json"), ("live", "live_repo_manifest.json")):
         manifest = ROOT / "manifests" / filename
-        for task in json.loads(manifest.read_text(encoding="utf-8"))["instances"]:
+        tasks = json.loads(manifest.read_text(encoding="utf-8"))["instances"]
+        if len(tasks) != 4:
+            parser.error(f"{track} requires four distinct tasks.")
+        for task in tasks:
             planned.append((track, manifest, task))
     if len(planned) != 8 or len({t["instance_id"] for _, _, t in planned}) != 8:
         parser.error("The two manifests must define eight distinct tasks.")
@@ -64,34 +140,23 @@ def main():
                 public = Path(tmp) / "task.json"
                 public.write_text(json.dumps({k: task[k] for k in BLIND}), encoding="utf-8")
                 cmd = ["--task", public, "--out", directory, "--context", ctx, "--base-url", url,
-                       "--max-iterations", args.iterations, "--timeout", args.timeout]
+                       "--max-iterations", args.iterations, "--timeout", args.timeout, "--prompt-profile", "compact"]
                 if cache.is_dir():
                     cmd.extend(["--repo-cache", cache])
                 image = images.get(key, images.get(task["repo"]))
                 if image:
                     cmd.extend(["--image", image])
                 invoke("run_agent.py", *cmd)
-        meta = directory / "run.json"
         patch = directory / "candidate.patch"
         grade = directory / "grading"
-        if not meta.is_file() or not patch.is_file() or not (directory / "events.jsonl").is_file():
-            print(f"{key}: incomplete agent evidence at {directory}", file=sys.stderr)
-            failed = True
-            continue
-        run = json.loads(meta.read_text())
-        metrics_file = directory / "metrics.json"
-        metrics = json.loads(metrics_file.read_text()) if metrics_file.exists() else {}
-        events = (json.loads(line) for line in
-                  (directory / "events.jsonl").read_text(encoding="utf-8").splitlines() if line.strip())
-        inference_observed = bool(metrics.get("prompt_tokens")) or any(
-            e.get("kind") == "ActionEvent" or
-            (e.get("source") == "agent" and e.get("kind") == "MessageEvent") for e in events)
-        if not inference_observed:
-            print(f"{key}: no recorded model response; inspect agent.log before grading", file=sys.stderr)
+        run, _, _, evidence_status, _ = inspect_attempt(directory)
+        if evidence_status != "ready":
+            print(f"{key}: {evidence_status} at {directory}", file=sys.stderr)
             failed = True
             continue
         if (run["context"], run["base_url"], run["max_iterations"], run["timeout_seconds"],
-            run["task"]["base_commit"]) != (ctx, url, args.iterations, args.timeout, task["base_commit"]):
+            run.get("system_prompt_profile"), run.get("max_output_tokens"), run["task"]) != (
+                ctx, url, args.iterations, args.timeout, "compact", 160, {k: task[k] for k in BLIND}):
             raise ValueError(f"Existing attempt has incompatible configuration: {directory}")
         if not grade.exists():
             cmd = ["--manifest", manifest, "--instance", key, "--patch", patch, "--out", grade]
@@ -101,11 +166,11 @@ def main():
                     cmd.extend(["--controls", calibration])
                 status = invoke("grade_click.py", *cmd, "--repo-cache", cache)
             else:
+                if args.image_cache:
+                    cmd.extend(["--image-cache", args.image_cache])
                 status = invoke("grade_benchmark.py", *cmd)
             failed |= bool(status)
-        else:
-            verdict = grade / "grade.json"
-            failed |= not verdict.is_file() or json.loads(verdict.read_text())["resolved"] is None
+        failed |= read_grade(directory, key)["resolved"] is None
     return 2 if failed else 0
 
 

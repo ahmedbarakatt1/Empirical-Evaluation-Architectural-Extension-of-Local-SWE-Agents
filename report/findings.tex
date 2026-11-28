@@ -1,0 +1,21 @@
+\section{Local inference and the stock pilot}
+The Ollama setup exposes two aliases that load the same quantized weights. Both the 16K and 32K models loaded with their requested context sizes. A native tool-call probe explicitly asked the model to call a small addition function. The server returned a completion with 183 prompt tokens and 35 completion tokens. The response placed its proposed call in a fenced JSON block inside the assistant text. It contained no native \texttt{tool\_calls} field. A tool-aware client can therefore receive syntactically intelligible output while having nothing executable to dispatch. This observation is from one diagnostic request.
+
+The first full agent pilot used the stock OpenHands instructions on Click 3578. The SDK emitted a system-prompt event followed by the user's issue. At JSONL line 3 it recorded an inference timeout. The configured request limit was 600 seconds. The SDK reported 654 seconds before giving up, and the recorded conversation wall time was approximately 665 seconds. These clocks measure different portions of the path. The trace contains no model action or returned usage information. Its empty patch provides no evidence about whether the model could diagnose the usage formatter under a different serving configuration.
+
+The stock prompt event contained 15,851 characters before the separately serialized tool specifications were considered. Together with a short loaded-host decode probe of 30 tokens in 39.38 seconds, this made the cost of obtaining even a first response a material concern. The revised formal design retains the issue body, tools and model but supplies a shorter common instruction prompt and a 160-token completion cap. That revision applies to every formal arm. The pilot stays outside the paired data.
+
+\section{Comparison and audit status}
+\begin{table}[!t]\centering\caption{Paired task coverage and resolution}\label{tab:scores}
+\footnotesize\scoretable\\[3pt]
+\parbox{.95\columnwidth}{\footnotesize $^a$Mean SDK actions on resolved attempts. A dash denotes an unavailable quantity. The Solved column counts observed successes.}
+\end{table}
+\begin{table}[!t]\centering\caption{Agent resource measurements}\label{tab:costs}
+\footnotesize\costtable\\[3pt]
+\parbox{.95\columnwidth}{\footnotesize $^b$Mean conversation seconds for attempts with timing. Token totals require complete coverage.}
+\end{table}
+Tables~\ref{tab:scores} and~\ref{tab:costs} are generated from the run inventory. An ungraded arm has no empirical Pass@1 or improvement estimate. The independent maintainer controls describe the evaluator's sensitivity. Their success does not confer a single agent resolution. The short native-tool probe likewise supplies a hypothesis about tool formatting, while the full pilot supplies evidence about latency. Assigning either failure as the dominant defect across eight issues would require evidence from the formal trajectories.
+
+For each failed attempt, interpretation starts at the first event where progress becomes impossible. A tool call delivered as prose can end a conversation before the repository is inspected. By contrast, an actual terminal call followed by a traceback proves that a tool executed. Its failure may be the requested reproduction. An analyst must read the command, observed output and following action before classifying such an event. The failure table preserves programmatic signals and their exact raw JSONL line numbers alongside fields for the reviewer's verdict.
+
+The distinction matters to intervention design. A text-to-tool adapter could only help a model that returned text containing a recognizable and schema-valid call. It cannot repair a request that yielded no completion. Conversely, reducing prompt prefill cost could allow a first response without making malformed calls executable. Which mechanism deserves an ablation remains an empirical question until enough formal events and independent verdicts are available.

@@ -1,0 +1,55 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\input{tables}
+\begin{document}
+\title{Evaluating a Local Software Engineering Agent\\Under Two Context Budgets}
+\author{\IEEEauthorblockN{Technical evidence report for Ahmed Barakat}
+\IEEEauthorblockA{SW403, AI in Modern Software Engineering\\University ID 202200168}}
+\maketitle
+\input{abstract}
+
+\section{Introduction}
+An agent can explain a defect, run an existing test suite successfully and still leave an issue unresolved. A stronger practical question is whether an independently applied patch repairs the reported behavior without breaking earlier behavior. The distinction matters for small local models, where an apparently successful conversation can end before the model has edited a single file.
+
+This study evaluates a programmatic OpenHands configuration on a laptop. The standardized track uses an ID-seeded draw from SWE-bench Lite. The second track uses recently merged fixes from Click. The same eight base commits, issue descriptions and independent scoring criteria define every arm. The benchmark and live tracks share an agent interface but retain their own grading oracles.
+
+The design asks three questions. First, does increasing the maximum context from 16K to 32K change resolution on the same issues? Second, where in the action--observation sequence do failed attempts go wrong? Third, can a targeted change at the inference boundary alter that failure pattern under the original 16K budget? The raw record distinguishes completing a conversation, producing a patch, and passing independent tests.
+
+\input{methods}
+\section{Calibrating the live-track oracle}
+Table~\ref{tab:controls} reports a prerequisite check on all four Click tasks. The buggy and gold runs contain identical withheld test changes. The first two tasks each expose two failing cases. Each of the next two exposes ten. These counts are individual pytest cases, including parameterized tests. They represent four distinct issues.
+
+\begin{table}[!t]\centering\caption{Calibration on verified parent and maintainer trees}\label{tab:controls}
+\footnotesize\controltable
+\end{table}
+
+During initial calibration, the independent environment lacked the external \texttt{less} executable. Twenty-four pager tests failed even on the maintainer trees. Counting those failures against an agent would confound patch quality with machine setup. Installing the pager and repeating all four controls removed the incidental failures. The retained gold run for each task has zero failures. For Click 3578 the grader was also exercised with an empty patch and with the maintainer's isolated production diff. It returned unresolved and resolved, respectively.
+
+Click marks high-iteration stress tests separately and excludes them from the default suite. Platform-dependent skips and expected failures appear in the raw reports. A passing grade therefore describes the exact suite invoked in this environment.
+
+\input{findings}
+\section{Threats to validity}
+\subsection{Internal validity}
+The same weights, prompt, tool set, iteration limit and decoding parameters are used in both context arms. Fixed temperature limits one source of variation. It cannot guarantee identical execution timing, task scheduling or model outputs across machines. The laptop hosts other processes. Warm model pages, prompt caches and changes in available CPU time can affect a latency comparison. Reversing task order helps distribute some order effects. A second study could randomize arm order independently within each issue and use repeated trials to estimate variance.
+
+Selecting an intervention using failures in these same cases can favor a mitigation tailored to the panel. Paired reruns can measure a change on these eight issues. A separate sample would be needed to establish generalization. Reporting both improvements and regressions limits the temptation to focus only on favorable examples.
+
+\subsection{External validity}
+The eight issues span four Python projects. Half involve one command-line framework, and its regressions can often be exercised by using inputs and checking strings. The task mix underrepresents service deployment, large dependency graphs and non-Python build systems. A 1.5B quantized model with a 160-token output budget can behave differently from a larger model using the same nominal window. The results should travel with the model digest, tool definitions and host fingerprint.
+
+Benchmark contamination is plausible because the original repositories, issues and patches are public. One sampled SymPy prompt embeds a suggested diff. Preserving it keeps the benchmark input reproducible, but success could reflect following a public suggestion. Click's more recent PRs provide a complementary workload. Recency alone cannot establish what a trained model has seen, and some linked Click issues predate their eventual fixes.
+
+\subsection{Construct validity}
+Pass@1 is conditional on the oracle. A patch can satisfy every selected test while missing cases that maintainers care about. Conversely, a sound design change that needs files outside the Click production package cannot be fully represented by this grader. The four selected maintainer fixes fit the allowed path. A single action may run a substantial shell program, whereas another only reads a file. Steps, tokens and seconds therefore capture different kinds of cost. Finally, classifying a trajectory requires interpreting whether a tool error helped reproduce the defect or blocked the investigation. Explicit event references make those judgments reviewable.
+
+\section*{Authorship and tool use}
+OpenAI Codex prepared the harness, ran setup and grading checks, assisted with the experiment, and drafted this reference text. The local Qwen model is the system under evaluation. Its actions and patches are stored separately from the evaluation tooling. The course requires disclosure of AI assistance and the student's own review and writing.
+
+\begin{thebibliography}{3}
+\bibitem{swebench} C. E. Jimenez \emph{et al.}, \emph{SWE-bench: Can language models resolve real-world GitHub issues?} ICLR, 2024. \url{https://arxiv.org/abs/2310.06770}
+\bibitem{openhands} X. Wang \emph{et al.}, \emph{OpenHands: An open platform for AI software developers as generalist agents.} ICLR, 2025. \url{https://arxiv.org/abs/2407.16741}
+\bibitem{qwen} B. Hui \emph{et al.}, \emph{Qwen2.5-Coder technical report.} 2024. \url{https://arxiv.org/abs/2409.12186}
+\end{thebibliography}
+\end{document}
