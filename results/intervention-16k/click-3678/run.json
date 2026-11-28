@@ -1,0 +1,24 @@
+{
+  "task": {
+    "instance_id": "click-3678",
+    "repo": "pallets/click",
+    "base_commit": "8c1a0a7abbc1c36f70d1f65f3604acc46c5ce6ab",
+    "problem_statement": "help not resolving automatically\n\nFrom the docs: \r\n\r\nThe help parameter is implemented in Click in a very special manner. Unlike regular parameters it\u2019s automatically added by Click for any command and it performs automatic conflict resolution. By default it\u2019s called --help, but this can be changed. If a command itself implements a parameter with the same name, the default help parameter stops accepting it. There is a context setting that can be used to override the names of the help parameters called [help_option_names](https://click.palletsprojects.com/en/stable/api/#click.Context.help_option_names).\r\n\r\nWhat is wrong: \r\nHelp does not automatically resolve if there is an arg or kwarg called help. In the sample the file is called help.py\r\n\r\n``` \r\nimport click\r\n\r\n# This works \r\n@click.command()\r\n@click.argument('helps')\r\ndef this_works(helps):\r\n    print(helps)\r\n\r\n# > python -m help this\r\n# this\r\n\r\n# > python -m help --help\r\n# Usage: help.py [OPTIONS] HELPS\r\n\r\n# Options:\r\n#   --help  Show this message and exit.\r\n\r\n# This does not work\r\n@click.command()\r\n@click.argument('help')\r\ndef this_does_not_work(help):\r\n    print(help)\r\n\r\n# > python -m help this\r\n# Usage: help.py [OPTIONS] HELP\r\n# Try 'help.py --help' for help.\r\n\r\n# Error: Invalid value for '--help': 'this' is not a valid boolean.\r\n\r\n# > python -m help --help\r\n# Usage: help.py [OPTIONS] HELP\r\n# Try 'help.py --help' for help.\r\n\r\n# Error: Missing argument 'HELP'.\r\n\r\n# This does not work\r\n@click.command()\r\n@click.option('--help', default='this_2')\r\ndef this_does_not_work_also(help='this_2'):\r\n    print(help)\r\n\r\n# > python -m help \r\n# None\r\n\r\n# > python -m help --help\r\n# Error: Option '--help' requires an argument.\r\n\r\nif __name__ == '__main__':\r\n    #this_works()\r\n    #this_does_not_work()\r\n    this_does_not_work_also()\r\n\r\n```\r\n- Python version: 3.10.15\r\n- Click version: 8.1.7\r\n"
+  },
+  "model": "sw403-16k",
+  "base_url": "http://intervention:8080/v1",
+  "context": 16384,
+  "max_iterations": 12,
+  "system_prompt_profile": "compact",
+  "max_output_tokens": 160,
+  "instance_id": "click-3678",
+  "image_id": "sha256:765b8939fa3d6d5b1d7ef76d82c62f5a6934c2821f1813a98f892043449a5d4b",
+  "ollama_digest": "bb7b04af403878798469a829e9fcfdd95c9859e1c43b5e2a5f1bb983b560a5bf",
+  "timeout_seconds": 1200,
+  "started_utc": "2026-11-28T07:14:22.078417+00:00",
+  "timed_out": false,
+  "exit_code": 0,
+  "error": null,
+  "container_wall_seconds": 62.01600000000326,
+  "ended_utc": "2026-11-28T07:15:25.032280+00:00"
+}

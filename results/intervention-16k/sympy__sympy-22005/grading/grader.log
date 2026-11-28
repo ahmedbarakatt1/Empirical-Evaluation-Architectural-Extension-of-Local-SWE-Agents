@@ -1,0 +1,1 @@
+SWE-bench treats an empty candidate patch as unresolved and skips its tests.

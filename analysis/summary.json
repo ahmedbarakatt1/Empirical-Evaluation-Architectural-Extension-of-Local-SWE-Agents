@@ -1,0 +1,168 @@
+{
+  "baseline-16k": {
+    "all": {
+      "planned": 8,
+      "started": 8,
+      "graded": 8,
+      "resolved": 0,
+      "pass_at_1": 0.0,
+      "mean_steps_resolved": null,
+      "steps_observed_n": 8,
+      "mean_steps": 0,
+      "prompt_tokens_observed_n": 8,
+      "total_prompt_tokens": 21792,
+      "completion_tokens_observed_n": 8,
+      "total_completion_tokens": 460,
+      "wall_seconds_observed_n": 8,
+      "mean_wall_seconds": 121.322
+    },
+    "benchmark": {
+      "planned": 4,
+      "started": 4,
+      "graded": 4,
+      "resolved": 0,
+      "pass_at_1": 0.0,
+      "mean_steps_resolved": null,
+      "steps_observed_n": 4,
+      "mean_steps": 0,
+      "prompt_tokens_observed_n": 4,
+      "total_prompt_tokens": 10843,
+      "completion_tokens_observed_n": 4,
+      "total_completion_tokens": 229,
+      "wall_seconds_observed_n": 4,
+      "mean_wall_seconds": 204.964
+    },
+    "live": {
+      "planned": 4,
+      "started": 4,
+      "graded": 4,
+      "resolved": 0,
+      "pass_at_1": 0.0,
+      "mean_steps_resolved": null,
+      "steps_observed_n": 4,
+      "mean_steps": 0,
+      "prompt_tokens_observed_n": 4,
+      "total_prompt_tokens": 10949,
+      "completion_tokens_observed_n": 4,
+      "total_completion_tokens": 231,
+      "wall_seconds_observed_n": 4,
+      "mean_wall_seconds": 37.679
+    }
+  },
+  "baseline-32k": {
+    "all": {
+      "planned": 8,
+      "started": 8,
+      "graded": 8,
+      "resolved": 0,
+      "pass_at_1": 0.0,
+      "mean_steps_resolved": null,
+      "steps_observed_n": 8,
+      "mean_steps": 0,
+      "prompt_tokens_observed_n": 8,
+      "total_prompt_tokens": 21792,
+      "completion_tokens_observed_n": 8,
+      "total_completion_tokens": 460,
+      "wall_seconds_observed_n": 8,
+      "mean_wall_seconds": 34.092
+    },
+    "benchmark": {
+      "planned": 4,
+      "started": 4,
+      "graded": 4,
+      "resolved": 0,
+      "pass_at_1": 0.0,
+      "mean_steps_resolved": null,
+      "steps_observed_n": 4,
+      "mean_steps": 0,
+      "prompt_tokens_observed_n": 4,
+      "total_prompt_tokens": 10843,
+      "completion_tokens_observed_n": 4,
+      "total_completion_tokens": 229,
+      "wall_seconds_observed_n": 4,
+      "mean_wall_seconds": 22.056
+    },
+    "live": {
+      "planned": 4,
+      "started": 4,
+      "graded": 4,
+      "resolved": 0,
+      "pass_at_1": 0.0,
+      "mean_steps_resolved": null,
+      "steps_observed_n": 4,
+      "mean_steps": 0,
+      "prompt_tokens_observed_n": 4,
+      "total_prompt_tokens": 10949,
+      "completion_tokens_observed_n": 4,
+      "total_completion_tokens": 231,
+      "wall_seconds_observed_n": 4,
+      "mean_wall_seconds": 46.127
+    }
+  },
+  "intervention-16k": {
+    "all": {
+      "planned": 8,
+      "started": 8,
+      "graded": 8,
+      "resolved": 0,
+      "pass_at_1": 0.0,
+      "mean_steps_resolved": null,
+      "steps_observed_n": 8,
+      "mean_steps": 1.125,
+      "prompt_tokens_observed_n": 8,
+      "total_prompt_tokens": 55680,
+      "completion_tokens_observed_n": 8,
+      "total_completion_tokens": 1206,
+      "wall_seconds_observed_n": 8,
+      "mean_wall_seconds": 105.768
+    },
+    "benchmark": {
+      "planned": 4,
+      "started": 4,
+      "graded": 4,
+      "resolved": 0,
+      "pass_at_1": 0.0,
+      "mean_steps_resolved": null,
+      "steps_observed_n": 4,
+      "mean_steps": 0.5,
+      "prompt_tokens_observed_n": 4,
+      "total_prompt_tokens": 27280,
+      "completion_tokens_observed_n": 4,
+      "total_completion_tokens": 778,
+      "wall_seconds_observed_n": 4,
+      "mean_wall_seconds": 170.641
+    },
+    "live": {
+      "planned": 4,
+      "started": 4,
+      "graded": 4,
+      "resolved": 0,
+      "pass_at_1": 0.0,
+      "mean_steps_resolved": null,
+      "steps_observed_n": 4,
+      "mean_steps": 1.75,
+      "prompt_tokens_observed_n": 4,
+      "total_prompt_tokens": 28400,
+      "completion_tokens_observed_n": 4,
+      "total_completion_tokens": 428,
+      "wall_seconds_observed_n": 4,
+      "mean_wall_seconds": 40.895
+    }
+  },
+  "paired": {
+    "baseline-32k_minus_baseline-16k": {
+      "planned_pairs": 8,
+      "graded_pairs": 8,
+      "gained": 0,
+      "lost": 0,
+      "delta_percentage_points": 0.0
+    },
+    "intervention-16k_minus_baseline-16k": {
+      "planned_pairs": 8,
+      "graded_pairs": 8,
+      "gained": 0,
+      "lost": 0,
+      "delta_percentage_points": 0.0
+    }
+  }
+}

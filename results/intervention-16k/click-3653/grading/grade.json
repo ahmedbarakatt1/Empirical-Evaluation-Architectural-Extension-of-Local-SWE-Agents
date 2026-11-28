@@ -1,0 +1,33 @@
+{
+  "instance_id": "click-3653",
+  "status": "unresolved",
+  "resolved": false,
+  "image": "sw403-click-tests:1",
+  "base_commit": "6ec99f89261b32f8a50848786eca055e1967659f",
+  "merge_commit": "fe3ad76e5807e7a401ed7520f051071c6ae1fa6e",
+  "candidate_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "image_id": "sha256:2302fd5f1c2134145ec3de168caf0d3a38c47f4069cde4da5b29a4344854792f",
+  "control_status": "validated",
+  "fail_to_pass": [
+    "tests.test_termui::test_prompt_and_confirm_ansi_respects_color[confirm-no-color]",
+    "tests.test_termui::test_prompt_and_confirm_ansi_respects_color[prompt-no-color]"
+  ],
+  "controls_path": "../../../controls/click-3653",
+  "hidden_test_patch_sha256": "89700761d9fcf714f049963057ec47d98b1a9a9566090b813495af23e322cd51",
+  "counts": {
+    "base": {
+      "failure": 2,
+      "pass": 1679,
+      "skipped": 25
+    },
+    "gold": {
+      "pass": 1681,
+      "skipped": 25
+    },
+    "candidate": {
+      "failure": 2,
+      "pass": 1679,
+      "skipped": 25
+    }
+  }
+}

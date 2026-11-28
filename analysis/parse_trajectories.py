@@ -173,8 +173,8 @@ def summarize(rows):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--results", type=Path, default=ROOT / "results")
-    p.add_argument("--out", type=Path, required=True, help="Fresh analysis directory.")
-    p.add_argument("--reviews", type=Path, help="Completed copy of a prior failure_taxonomy.csv.")
+    p.add_argument("--out", type=Path, required=True, help="Directory with no existing generated output files.")
+    p.add_argument("--reviews", type=Path, action="append", default=[], help="Qualitative review CSV; repeat for multiple arms.")
     args = p.parse_args()
     tasks = [(track, task) for track, name in (
         ("benchmark", "assigned_instances"), ("live", "live_repo_manifest"))
@@ -184,9 +184,13 @@ def main():
         p.error("Each track must contain four distinct IDs, unique across the two manifests.")
     rows, failures = [], []
     reviewed = {}
-    if args.reviews:
-        with args.reviews.open(encoding="utf-8-sig", newline="") as file:
-            reviewed = {(r["arm"], r["instance_id"]): r for r in csv.DictReader(file)}
+    for source in args.reviews:
+        with source.open(encoding="utf-8-sig", newline="") as file:
+            for record in csv.DictReader(file):
+                review_key = record["arm"], record["instance_id"]
+                if review_key in reviewed:
+                    p.error(f"Two reviews supplied for {review_key}.")
+                reviewed[review_key] = record
     for arm in ARMS:
         for track, task in tasks:
             key = task["instance_id"]
@@ -194,7 +198,7 @@ def main():
             rows.append(row)
             if review:
                 previous = reviewed.get((arm, key), {})
-                for field in ("manual_root_cause", "reviewer_rationale"):
+                for field in ("manual_root_cause", "reviewer_rationale", "evidence_lines", "certainty", "reviewer"):
                     review[field] = previous.get(field, "")
                 failures.append(review)
     summary = {arm: {group: summarize([r for r in rows if r["arm"] == arm and
@@ -210,10 +214,12 @@ def main():
             "gained": sum(not a and b for a,b in scored), "lost": sum(a and not b for a,b in scored),
             "delta_percentage_points": 100 * sum(int(b)-int(a) for a,b in scored) / len(pairs)
             if pairs and len(scored) == len(pairs) else None}
-    args.out.mkdir(parents=True, exist_ok=False)
+    args.out.mkdir(parents=True, exist_ok=True)
+    if any((args.out / name).exists() for name in ("runs.csv", "failure_taxonomy.csv", "summary.json")):
+        p.error("Generated analysis files already exist. Choose another output directory.")
     csvfile(args.out / "runs.csv", rows[0].keys(), rows)
     csvfile(args.out / "failure_taxonomy.csv", ["arm", "instance_id", "automatic_signals", "evidence",
-            "manual_root_cause", "reviewer_rationale"], failures)
+            "manual_root_cause", "reviewer_rationale", "evidence_lines", "certainty", "reviewer"], failures)
     (args.out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
 

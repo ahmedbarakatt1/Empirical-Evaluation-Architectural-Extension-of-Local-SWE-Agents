@@ -1,0 +1,25 @@
+{
+  "observed_at_utc": "2026-11-28T07:16:55.684352+00:00",
+  "openhands_sdk_version": "1.64.1",
+  "litellm_version": "1.108.3",
+  "sdk_to_router": {
+    "model": "sw403-16k",
+    "max_completion_tokens": 160
+  },
+  "router_to_ollama_stub": {
+    "model": "sw403-16k",
+    "max_completion_tokens": 160
+  },
+  "inspected_fields": [
+    "model",
+    "max_tokens",
+    "max_completion_tokens",
+    "max_output_tokens"
+  ],
+  "source_references": {
+    "sdk_chat_options": "https://github.com/OpenHands/software-agent-sdk/blob/v1.64.1/openhands-sdk/openhands/sdk/llm/options/chat_options.py#L31-L45",
+    "litellm_router": "https://github.com/BerriAI/litellm/blob/v1.108.3/litellm/router.py",
+    "ollama_request_fields": "https://github.com/ollama/ollama/blob/v0.9.6/openai/openai.go#L84-L98",
+    "ollama_num_predict_mapping": "https://github.com/ollama/ollama/blob/v0.9.6/openai/openai.go#L483-L485"
+  }
+}

@@ -1,0 +1,10 @@
+diff --git a/config.ini b/config.ini
+new file mode 100644
+index 0000000000000000000000000000000000000000..e1284b10213891fce8f35054347dc2d655cafdf7
+--- /dev/null
++++ b/config.ini
+@@ -0,0 +1,3 @@
++[database]
++host = localhost
++port = 5432
+\ No newline at end of file

@@ -1,0 +1,24 @@
+{
+  "task": {
+    "instance_id": "click-3653",
+    "repo": "pallets/click",
+    "base_commit": "6ec99f89261b32f8a50848786eca055e1967659f",
+    "problem_statement": "ANSI codes not stripped from click.confirm after upgrading to click 8.4\n\n<!--\nThis issue tracker is a tool to address bugs in Click itself. Please use\nGitHub Discussions or the Pallets Discord for questions about your own code.\n\nReplace this comment with a clear outline of what the bug is.\n-->\nI had failing unit tests after upgrading to click 8.4.1. I was able to address some \nby using `runner.invoke(cmd, color=False)`, but that didn't help for commands\nthat use `click.confirm()`\n\n<!--\nDescribe how to replicate the bug.\n\nInclude a minimal reproducible example that demonstrates the bug.\nInclude the full traceback if there was an exception.\n-->\n\nThis test script `test_repro.py` replicates the issue.\n```\nimport click\nfrom click.testing import CliRunner\n\n\n@click.command()\ndef cmd():\n    click.echo(click.style('Hello World!', fg='green'))\n\n\n@click.command()\ndef cmd_confirm():\n    click.confirm(click.style('Hello World!', fg='green'), abort=True)\n\n\ndef test_echo_strips_ansi_with_color_false():\n    runner = CliRunner()\n    result = runner.invoke(cmd, color=False)\n    assert result.output == \"Hello World!\\n\"\n\n\ndef test_confirm_strips_ansi_with_color_false():\n    runner = CliRunner()\n    result = runner.invoke(cmd_confirm, input=\"Y\", color=False)\n    assert result.output == \"Hello World! [y/N]: Y\\n\"  # FAILS: ANSI codes present\n```\n\nWith click 8.3.3 both tests pass. With click 8.4.0 and 8.4.1, the `test_confirm_strips_ansi_with_color_false` test fails:\n\n```\nuvx --with click==8.4 pytest test_repro.py\n...\n================================================ FAILURES ================================================\n_______________________________ test_confirm_strips_ansi_with_color_false ________________________________\n\n    def test_confirm_strips_ansi_with_color_false():\n        runner = CliRunner()\n        result = runner.invoke(cmd_confirm, input=\"Y\", color=False)\n>       assert result.output == \"Hello World! [y/N]: Y\\n\"  # FAILS: ANSI codes present\n```\n\n<!--\nDescribe the expected behavior that should have happened but didn't.\n-->\nThe ansi codes should be stripped when running click.confirm, as they are for click.echo.\n\nEnvironment:\n\n- Python version: 3.13\n- Click version: 8.4.1\n- MacOS\n\n"
+  },
+  "model": "sw403-16k",
+  "base_url": "http://intervention:8080/v1",
+  "context": 16384,
+  "max_iterations": 12,
+  "system_prompt_profile": "compact",
+  "max_output_tokens": 160,
+  "instance_id": "click-3653",
+  "image_id": "sha256:765b8939fa3d6d5b1d7ef76d82c62f5a6934c2821f1813a98f892043449a5d4b",
+  "ollama_digest": "bb7b04af403878798469a829e9fcfdd95c9859e1c43b5e2a5f1bb983b560a5bf",
+  "timeout_seconds": 1200,
+  "started_utc": "2026-11-28T07:12:52.755458+00:00",
+  "timed_out": false,
+  "exit_code": 0,
+  "error": null,
+  "container_wall_seconds": 69.17199999999139,
+  "ended_utc": "2026-11-28T07:14:02.900001+00:00"
+}
