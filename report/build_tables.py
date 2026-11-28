@@ -25,15 +25,15 @@ def main():
     args = p.parse_args()
     summary = json.loads((args.analysis / "summary.json").read_text())
     scores = [["Arm", "Graded", "Solved", "Pass@1", "Steps$^a$"]]
-    costs = [["Arm", "Prompt", "Output", "Seconds$^b$"]]
+    costs = [["Arm", "Prompt", "Output", "Actions", "Seconds$^b$"]]
     for arm, name in (("baseline-16k", "16K"), ("baseline-32k", "32K"),
-                      ("intervention-16k", "16K + tool")):
+                      ("intervention-16k", "16K + proxy")):
         row = summary[arm]["all"]
         rate = "---" if row["pass_at_1"] is None else value(row["pass_at_1"]*100, 1) + r"\%"
         scores.append([name, f"{row['graded']}/{row['planned']}", row["resolved"], rate,
                        value(row["mean_steps_resolved"], 1)])
         costs.append([name, value(row["total_prompt_tokens"]), value(row["total_completion_tokens"]),
-                      value(row["mean_wall_seconds"], 1)])
+                      value(row["mean_steps"], 1), value(row["mean_wall_seconds"], 1)])
     controls = [["PR", "Failing on base", "Passing on gold", "Gold failures"]]
     for file in sorted((args.results / "controls").glob("*/grade.json")):
         row = json.loads(file.read_text())
@@ -43,7 +43,7 @@ def main():
                              counts["gold"]["pass"], counts["gold"].get("failure", 0)])
     content = "\n".join("\\newcommand{\\" + macro + "}{" + table(rows, layout) + "}\n"
                         for macro, rows, layout in (("scoretable", scores, "lrrrr"),
-                                                    ("costtable", costs, "lrrr"),
+                                                    ("costtable", costs, "lrrrr"),
                                                     ("controltable", controls, "rrrr")))
     args.out.write_text(content, encoding="utf-8")
 

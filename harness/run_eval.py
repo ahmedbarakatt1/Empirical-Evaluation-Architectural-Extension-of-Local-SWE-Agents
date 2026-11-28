@@ -6,6 +6,7 @@ import json
 import subprocess
 import sys
 import tempfile
+from datetime import datetime, timedelta
 from pathlib import Path
 
 
@@ -92,6 +93,26 @@ def invoke(name, *args):
     return subprocess.run([sys.executable, str(H / name), *map(str, args)]).returncode
 
 
+def save_proxy_log(directory):
+    run = directory / "run.json"
+    target = directory / "proxy.log"
+    if not run.is_file() or target.exists():
+        return
+    meta = json.loads(run.read_text(encoding="utf-8"))
+    command = ["docker", "compose", "-f", str(H / "docker-compose.yml"),
+               "-f", str(ROOT / "intervention" / "docker-compose.yml"), "ps", "-q", "intervention"]
+    container = subprocess.check_output(command, text=True).strip()
+    if not container:
+        raise RuntimeError("Intervention log unavailable; keep service running while collecting evidence.")
+    # The jobs are sequential. Allow small host/VM timestamp offsets at the edges.
+    start = datetime.fromisoformat(meta["started_utc"]) - timedelta(seconds=2)
+    end = datetime.fromisoformat(meta["ended_utc"]) + timedelta(seconds=2)
+    result = subprocess.run(["docker", "logs", "--since", start.isoformat(), "--until",
+                             end.isoformat(), container], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            check=True)
+    target.write_bytes(result.stdout)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arm", choices=ARMS, required=True)
@@ -149,6 +170,8 @@ def main():
                 invoke("run_agent.py", *cmd)
         patch = directory / "candidate.patch"
         grade = directory / "grading"
+        if args.arm == "intervention-16k":
+            save_proxy_log(directory)
         run, _, _, evidence_status, _ = inspect_attempt(directory)
         if evidence_status != "ready":
             print(f"{key}: {evidence_status} at {directory}", file=sys.stderr)

@@ -1,0 +1,15 @@
+# Overlay for harness/docker-compose.yml. Docker Compose resolves paths from that first file.
+services:
+  intervention:
+    image: sw403-tool-repair:prototype
+    build:
+      context: ../intervention
+    depends_on: [litellm]
+    networks: [sandbox]
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    logging:
+      options:
+        max-size: "4m"
+        max-file: "3"

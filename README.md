@@ -82,6 +82,15 @@ python harness/run_eval.py --arm baseline-32k --cache-root .cache --image-map ma
 python analysis/parse_trajectories.py --out analysis/first-pass
 ```
 
+The candidate intervention handles responses containing one complete, schema-valid tool call inside a JSON code fence. Instructions and offline replay checks are in [the intervention directory](intervention/README.md). Once the baseline review establishes which failure predominates, the matching 16K ablation can run through the proxy. Its decision logs are saved with each attempt.
+
+```powershell
+docker compose -f harness/docker-compose.yml -f intervention/docker-compose.yml up -d --build intervention
+python harness/run_eval.py --arm intervention-16k --cache-root .cache --image-map manifests/worker_images.json
+```
+
+On a host with limited Docker storage, the benchmark grader supports `--backend source` (or `SW403_GRADE_BACKEND=source`). This path uses the pinned official test directives and log parser on a shallow source snapshot with a frozen Python 3.8 test environment. It requires a buggy-base failure and a gold pass before scoring a nonempty candidate. The backend and control evidence are recorded with each verdict. A verified compressed image cache can reside on another drive when using the canonical instance-image backend. On this machine, base checkouts are under `../.runtime/benchmark-bases`, Click is under `../.work/click`, and passing `--benchmark-cache ../.runtime/benchmark-bases --cache-root ../.work` reuses them.
+
 ## Scoring and review
 
 The official SWE-bench harness applies the candidate in an independent task container and scores its fail-to-pass and pass-to-pass tests. The Click grader checks regression sensitivity on the buggy base and on the maintainer's production changes. It then applies the candidate's package changes to the base with the same held-out tests. Resolution requires the full default suite to exit successfully and every test that passed on the gold control to pass on the candidate. The repository's default pytest configuration deselects opt-in stress cases. Its platform-specific skips remain visible in JUnit XML.
