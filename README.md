@@ -1,0 +1,88 @@
+# SW403 · Local SWE agent evaluation
+
+This working repository records an AI-assisted experiment for Ahmed Barakat, University ID `202200168`. Commits attributed to Codex identify the tooling it prepared. The assignment requires the student's own interpretation and writing, disclosure of AI use, a course-sheet repository claim and a frozen submission tag.
+
+## Task population
+
+The four SWE-bench Lite instances come from one pinned snapshot of 300 test instances. The sampler hashes the literal ID and each instance ID, sorts the resulting 256-bit keys, and takes the first four. This is reproducible across runtimes and dataset row orders. The original problem statements are passed verbatim. One SymPy issue includes a suggested code change in the original prompt, which matters when interpreting performance on that case.
+
+| Track | ID | Problem |
+| --- | --- | --- |
+| SWE-bench | django__django-13660 | Name visibility in functions supplied to the Django shell |
+| SWE-bench | sympy__sympy-24213 | Dimensional equivalence when adding quantities |
+| SWE-bench | sympy__sympy-22005 | Detecting polynomial systems with infinitely many solutions |
+| SWE-bench | psf__requests-3362 | Unicode decoding in streamed response content |
+| Click | click-3578 | Duplicated brackets around choices in usage text |
+| Click | click-3653 | ANSI escapes in confirmation prompts |
+| Click | click-3678 | Parameters named `help` interfere with option handling |
+| Click | click-3902 | Help formatter breaks options at a hyphen |
+
+The live-track manifest records each linked issue, merge date, first-parent SHA and changed test paths. The selection date is 28 November 2026. The course registration sheet has not been verified. The two manifest files contain the precise prompts and immutable revision identifiers.
+
+## Experimental design
+
+```mermaid
+flowchart LR
+  P[Buggy commit + issue] --> A[OpenHands SDK in Docker]
+  A -->|OpenAI API| L[LiteLLM]
+  A -. treatment .-> M[Middleware]
+  M --> L
+  L --> O[Local Ollama / Qwen2.5-Coder]
+  O -->|tool request| A
+  A --> R[Raw SDK events + Git patch]
+  R --> G[Independent grader in Docker]
+  T[Held-out regressions] --> G
+  G --> E[Verdict and test logs]
+```
+
+Option B compares 16,384 and 32,768 context tokens using the same 1.5B model. Both use native tools, temperature 0, model seed 403, up to 512 predicted tokens per call, 12 agent iterations and a 1,200-second container time limit. The treatment arm pairs against the 16K baseline. Each arm has one attempt per issue. Dispatch is sequential within each arm. The 32K arm reverses task order. Retrieval, image building and independent grading are outside the reported agent latency. The budget is deliberately modest for the local 4 GiB GPU / CPU-class setup.
+
+The agent receives an internally networked container, a depth-one checkout and four public task fields. Hidden regression patches, maintainer fixes and official benchmark grading data stay in the evaluator. A Git diff against the supplied base includes tracked changes and newly created files. SDK events, token counters, latency and the candidate patch are captured before independent grading.
+
+## Setup and execution
+
+Use PowerShell with Docker Desktop in Linux-container mode, Git, the GitHub CLI, Python 3.10+ and PyArrow 20.0.0. Run these from this repository. The CLI needs read access to public GitHub repositories for manifest refresh. Model and OCI downloads require internet access during setup.
+
+```powershell
+python -m pip install pyarrow==20.0.0
+python manifests/sample_benchmark.py --university-id 202200168 --output manifests/assigned_instances.json
+python manifests/prepare_click.py --as-of 2026-11-28 --output .cache/click-refresh.json
+git clone https://github.com/pallets/click.git .cache/click
+./harness/start_ollama.ps1
+docker compose -f harness/docker-compose.yml --profile build-agent build agent litellm
+docker compose -f harness/docker-compose.yml up -d litellm
+docker build -f harness/Dockerfile.click -t sw403-click-tests:1 harness
+docker build -f manifests/Dockerfile.benchmark -t sw403-benchmark-agent:1 manifests
+```
+
+For a single issue, the included public pilot task can exercise the full local path.
+
+```powershell
+python harness/run_agent.py --task practice/pilot_task.json --context 16384 --repo-cache .cache/click --out .cache/pilot
+python harness/grade_click.py --manifest manifests/live_repo_manifest.json --instance click-3578 --repo-cache .cache/click --patch .cache/pilot/candidate.patch --out .cache/pilot/grading
+```
+
+Use a fresh output directory for a new experiment. An existing attempt is detected and kept intact. Independent grading can resume from its saved patch. If setup fails before any model response, retain the setup diagnostics separately and repair the environment before enrolling the task.
+
+```powershell
+python harness/run_eval.py --arm baseline-16k --cache-root .cache --image-map manifests/worker_images.json
+python harness/run_eval.py --arm baseline-32k --cache-root .cache --image-map manifests/worker_images.json
+python analysis/parse_trajectories.py --out analysis/first-pass
+```
+
+## Scoring and review
+
+The official SWE-bench harness applies the candidate in an independent task container and scores its fail-to-pass and pass-to-pass tests. The Click grader checks regression sensitivity on the buggy base and on the maintainer's production changes. It then applies the candidate's package changes to the base with the same held-out tests. Resolution requires the full default suite to exit successfully and every test that passed on the gold control to pass on the candidate. The repository's default pytest configuration deselects opt-in stress cases. Its platform-specific skips remain visible in JUnit XML.
+
+An SDK `ActionEvent` counts as one step. A tool observation does not increment this count. `mean_steps_resolved` uses only resolved attempts. The all-attempt mean reports its observed denominator. Token counts come from SDK usage, and wall time covers issue delivery through the end of the agent loop. Pass@1 is calculated only when the entire planned arm has a verdict. A grading outage produces an unknown value. An independently graded empty patch can legitimately fail.
+
+The analysis tool writes a row for every scheduled attempt, raw step references for automatic failure signals, and fields for individual review. Check the signal against the issue and surrounding events. A reproduced exception can be evidence of successful localization. To merge reviewed classifications, rerun the parser with `--reviews path/to/reviewed.csv` and a fresh output path. The paired comparison reports gains, losses and percentage-point differences on matching IDs.
+
+## References
+
+- [OpenHands Software Agent SDK](https://github.com/OpenHands/software-agent-sdk)
+- [Ollama model parameters](https://docs.ollama.com/modelfile)
+- [LiteLLM OpenAI-compatible endpoint](https://docs.litellm.ai/docs/providers/openai_compatible)
+- [SWE-bench official evaluation guide](https://www.swebench.com/SWE-bench/guides/evaluation/)
+- [Frozen SWE-bench Lite dataset](https://huggingface.co/datasets/princeton-nlp/SWE-bench_Lite/tree/6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2)
+- [Click repository](https://github.com/pallets/click)

@@ -1,0 +1,6 @@
+{
+  "django/django": "sw403-benchmark-agent:1",
+  "sympy/sympy": "sw403-benchmark-agent:1",
+  "psf/requests": "sw403-benchmark-agent:1",
+  "pallets/click": "sw403-agent:1.64.1"
+}

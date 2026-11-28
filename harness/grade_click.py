@@ -43,6 +43,15 @@ def prepare(repo, row, mode, work, candidate):
     return hashlib.sha256(hidden).hexdigest()
 
 
+def junit(path):
+    tests = {}
+    for tc in ET.parse(path).iter("testcase"):
+        name = tc.get("classname", "") + "::" + tc.get("name", "")
+        tests[name] = next((key for key in ("failure", "error", "skipped")
+                            if tc.find(key) is not None), "pass")
+    return tests
+
+
 def suite(image, work, out):
     command = ("set -eu\nmkdir /tmp/repo\ntar xf /tmp/source.tar -C /tmp/repo\n"
                "cd /tmp/repo\npython -m pip install --no-index --no-build-isolation --no-deps .\n"
@@ -61,12 +70,7 @@ def suite(image, work, out):
         sp.run(["docker", "cp", container + ":/tmp/results.xml", str(out / "junit.xml")], check=True)
     finally:
         sp.run(["docker", "rm", "-f", container], stdout=sp.DEVNULL, check=False)
-    tests = {}
-    for tc in ET.parse(out / "junit.xml").iter("testcase"):
-        name = tc.get("classname", "") + "::" + tc.get("name", "")
-        tests[name] = next((key for key in ("failure", "error", "skipped")
-                            if tc.find(key) is not None), "pass")
-    return exit_code, tests
+    return exit_code, junit(out / "junit.xml")
 
 
 def evaluate(args, row):
@@ -78,7 +82,24 @@ def evaluate(args, row):
     try:
         report["image_id"] = sp.check_output(
             ["docker", "image", "inspect", "-f", "{{.Id}}", args.image], text=True).strip()
-        for mode in (["base", "gold", "candidate"] if args.patch else ["base", "gold"]):
+        modes = ["base", "gold"]
+        if args.controls:
+            calibration = json.loads((args.controls / "grade.json").read_text())
+            if (calibration.get("status") != "controls_validated" or
+                    any(report[k] != calibration.get(k) for k in
+                        ("instance_id", "base_commit", "merge_commit", "image_id"))):
+                raise ValueError("Calibration and candidate inputs differ.")
+            outcomes = {mode: junit(args.controls / mode / "junit.xml") for mode in modes}
+            for mode in modes:
+                actual = hashlib.sha256((args.controls / mode / "junit.xml").read_bytes()).hexdigest()
+                if actual != calibration["control_junit_sha256"][mode]:
+                    raise ValueError(f"Calibration XML changed for {mode}.")
+            report.update(control_status="validated", fail_to_pass=calibration["fail_to_pass"],
+                          controls_path=os.path.relpath(args.controls, args.out).replace(os.sep, "/"))
+            modes = []
+        if args.patch:
+            modes.append("candidate")
+        for mode in modes:
             out = args.out / mode
             out.mkdir()
             with tempfile.TemporaryDirectory(dir=args.out) as tmp:
@@ -91,7 +112,9 @@ def evaluate(args, row):
                         break
                     raise
                 report["hidden_test_patch_sha256"] = digest
-                code, tests = suite(args.image, Path(tmp), out)
+                if args.controls and digest != calibration["hidden_test_patch_sha256"]:
+                    raise ValueError("Hidden test patch differs from the calibrated patch.")
+                code, tests = suite(report["image_id"], Path(tmp), out)
             outcomes[mode] = tests
             if not tests or code not in (0, 1):
                 raise ValueError(f"{mode}: suite infrastructure error (pytest {code}).")
@@ -100,11 +123,14 @@ def evaluate(args, row):
                 if not red or code or any(tests.get(k) != "pass" for k in red):
                     raise ValueError("Hidden tests did not demonstrate red-to-green on the controls.")
                 report.update(control_status="validated", fail_to_pass=red, status="controls_validated")
+                report["control_junit_sha256"] = {
+                    m: hashlib.sha256((args.out / m / "junit.xml").read_bytes()).hexdigest()
+                    for m in ("base", "gold")}
             if mode == "candidate":
                 required = {k for k, val in outcomes["gold"].items() if val == "pass"}
                 report["resolved"] = code == 0 and all(tests.get(k) == "pass" for k in required)
                 report["status"] = "resolved" if report["resolved"] else "unresolved"
-    except (OSError, ValueError, ET.ParseError, sp.SubprocessError) as e:
+    except (OSError, ValueError, KeyError, ET.ParseError, sp.SubprocessError) as e:
         report.update(status="error", error=str(e), resolved=None)
     report["counts"] = {mode: {v: list(tests.values()).count(v) for v in sorted(set(tests.values()))}
                         for mode, tests in outcomes.items()}
@@ -119,9 +145,12 @@ def main():
     parser.add_argument("--instance", required=True)
     parser.add_argument("--repo-cache", type=Path, required=True)
     parser.add_argument("--patch", type=Path, help="Omit to run red/green grader calibration only.")
+    parser.add_argument("--controls", type=Path, help="Use matching previously validated controls.")
     parser.add_argument("--image", default="sw403-click-tests:1")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    if args.controls and not args.patch:
+        parser.error("--controls requires a candidate patch.")
     rows = json.loads(args.manifest.read_text(encoding="utf-8"))["instances"]
     row = next(item for item in rows if item["instance_id"] == args.instance)
     args.out.mkdir(parents=True, exist_ok=False)

@@ -4,5 +4,7 @@ RUN python -m venv /opt/testenv && /opt/testenv/bin/pip install --no-cache-dir \
     pluggy==1.6.0 pygments==2.19.2 && \
     useradd --create-home --uid 10001 tester && chown -R tester:tester /opt/testenv
 ENV PATH="/opt/testenv/bin:${PATH}" PYTHONDONTWRITEBYTECODE=1
+RUN apt-get update && apt-get install -y --no-install-recommends less \
+    && rm -rf /var/lib/apt/lists/*
 USER tester
 WORKDIR /tmp
