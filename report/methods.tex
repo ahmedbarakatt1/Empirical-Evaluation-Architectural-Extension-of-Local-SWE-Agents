@@ -2,7 +2,7 @@
 \subsection{A paired test of context capacity}
 The experiment asks whether doubling the available context changes which issues a small local coding model resolves. Each task defines a block. The paired baseline arms supply the same issue text, Git tree, tools, model weights and decoding settings. The sole intended difference is a cap of 16,384 or 32,768 tokens, applied in both Ollama and the SDK. A third arm retains the 16K setting to estimate the effect of an intervention. Each task receives one autonomous attempt in each arm.
 
-Temperature is zero, the model seed is 403, and each formal completion has a 160-token request cap under a 512-token model ceiling. An attempt permits twelve agent iterations and up to twenty minutes of container wall time. The iteration limit constrains cycles of the agent loop. One iteration can produce multiple tool actions. Sequential dispatch limits contention between experimental jobs on the laptop. The second baseline reverses the order of the first. The first request can still incur model-loading and prompt-cache costs.
+Temperature is zero and the model seed is 403. The SDK requests 160 output tokens per formal completion. The Ollama alias specifies a 512-token ceiling. One observed completion reached 512, so the lower request was not enforced end to end. An attempt permits twelve agent iterations and up to twenty minutes of container wall time. One iteration can produce multiple tool actions. Sequential dispatch limits contention between experimental jobs on the laptop. The second baseline reverses the order of the first. A first request can still incur model-loading and prompt-cache costs.
 
 \subsection{Sampling and task selection}
 The benchmark population consists of the 300 test instances in a fixed revision of SWE-bench Lite~\cite{swebench}. The sampler first verifies the digest of the downloaded Parquet file. For each instance, it hashes the literal university ID, a null delimiter and the case-sensitive instance identifier. Selecting the four smallest hashes yields a deterministic draw without replacement that is invariant to the dataset's row order. Two of the selected issues come from SymPy, one from Django and one from Requests. The two SymPy issues exercise different subsystems.
@@ -18,7 +18,7 @@ Django 13660 & Name visibility in shell command functions\\
 SymPy 24213 & Equivalent dimensions in a sum\\
 SymPy 22005 & Infinite solutions in a polynomial system\\
 Requests 3362 & Unicode in a streamed response\\
-Click 3578 & Optional arguments shown with extra brackets\\
+Click 3578 & Choice arguments shown as optional\\
 Click 3653 & ANSI escape codes in confirmation prompts\\
 Click 3678 & User parameters named \texttt{help}\\
 Click 3902 & Line wrapping inside hyphenated options\\\hline
@@ -51,7 +51,7 @@ Withheld tests $\longrightarrow$ verdict and raw test log
 On every SDK callback the worker serializes the native event directly to JSON Lines. After the conversation finishes or raises an exception it records the SDK metrics and produces a binary-capable Git diff against the original base. Anchoring the diff to the original SHA also captures changes an agent may have staged or committed. The checkout, model alias, image ID, iteration cap, timeout and timestamps are recoverable from the host run record.
 
 \subsection{Independent grading}
-The two tracks use different scoring programs. The standard track uses the official SWE-bench evaluator with the selected snapshot and pinned instance image digests. That evaluator applies each candidate and checks the benchmark's fail-to-pass and pass-to-pass tests. An infrastructure failure has an unknown resolution status. An empty prediction is an unresolved SWE-bench instance under the official grading convention.
+The two tracks use different scoring programs. The standard track supports the official SWE-bench evaluator with pinned instance images. Limited space on the Windows system drive also motivated a source-snapshot backend for nonempty candidates. It applies the pinned test directives under a frozen Python 3.8 environment and uses the official SWE-bench 3.0.17 log parser and verdict logic. It calibrates buggy and maintainer versions before testing a candidate. Its environment can differ from the canonical instance image. All twelve formal benchmark candidates were empty and received an unresolved verdict under the official empty-prediction convention, without running instance tests. The separate Django calibration exercised its held-out tests on the buggy and maintainer revisions. All twelve Click candidates ran the default pytest suite. A grader outage produces an unknown resolution status.
 
 The Click evaluator constructs an independent tree using a temporary Git index. It applies the withheld test changes from the PR, then adds only the candidate's changes under the production package. The original candidate diff, including any reproduction scripts, stays in the evidence. An offline container installs this reconstructed package and runs Click's complete default pytest suite. Each control and candidate receives its own container. Opt-in stress tests are deselected by the project's own pytest configuration.
 

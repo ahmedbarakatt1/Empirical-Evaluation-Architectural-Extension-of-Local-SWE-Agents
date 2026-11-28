@@ -1,0 +1,12 @@
+\subsection{Paired rerun}
+The proxy inspected 16 responses. It converted five fenced and four bare objects, and passed the remaining seven through unchanged. The SDK executed eight file-editor actions and one finish action. Six of the eight attempts reached at least one native action, compared with zero at baseline. Five editor observations reported nonexistent paths. No terminal action occurred in any arm. Table~\ref{tab:cases} shows the results at the level of an issue; a finish action contributes one to the SDK action count.
+
+\begin{table}[!t]\centering\caption{Per-issue results for the 16K proxy intervention}\label{tab:cases}
+\footnotesize\casetable
+\end{table}
+
+One case demonstrates why an action count can improve while the software remains broken. In Click 3578, events 3--4 show the editor creating a database configuration file. Events 5--6 show a finish action and its observation. The resulting 265-byte patch adds only \texttt{config.ini}. The new file does not touch the formatter; both independent metavar cases still fail. For Click 3678, three repaired editor calls attempt to read \texttt{help.py}, \texttt{not\_exists.py}, and \texttt{help.py} again. Each observation reports a missing file. Exposing the agent to tool feedback did not make it locate the actual repository source.
+
+The SymPy traces show a different limitation. The repaired units-system read in case 24213 returns 373 numbered lines. The next response asks to read the same file and appends a closing fence with no opening fence. The validator preserves the incomplete envelope as assistant text and the conversation ends. In case 22005 the editor opens the intended polynomial-solver file, but the subsequent completion echoes the observation and reaches 512 output tokens. Neither trajectory edits code or verifies a proposed fix.
+
+The treatment consumed 55,680 prompt tokens and 1,206 completion tokens. The repeated input from tool observations accounts for some of the higher cost. Independent verdicts remained unchanged on all eight pairs, for a Pass@1 difference of zero percentage points, with zero gains and zero losses. Since no attempt resolved an issue, the mean number of steps to a successful resolution is undefined. Across all attempts, mean actions rose from 0 to 1.125. Mean treatment conversation time was 105.8 seconds; the non-randomized timing conditions limit direct cost comparisons.

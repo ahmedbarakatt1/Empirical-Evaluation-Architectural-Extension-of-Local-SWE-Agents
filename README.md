@@ -2,6 +2,18 @@
 
 This working repository records an AI-assisted experiment for Ahmed Barakat, University ID `202200168`. Commits attributed to Codex identify the tooling it prepared. The assignment requires the student's own interpretation and writing, disclosure of AI use, a course-sheet repository claim and a frozen submission tag.
 
+## Measured results
+
+| Arm | Resolved | Runs with a tool action | Total actions | Nonempty patches | Prompt / output tokens | Mean agent seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 16K baseline | 0/8 | 0/8 | 0 | 0 | 21,792 / 460 | 121.3 |
+| 32K baseline | 0/8 | 0/8 | 0 | 0 | 21,792 / 460 | 34.1 |
+| 16K with proxy | 0/8 | 6/8 | 9 | 1 | 55,680 / 1,206 | 105.8 |
+
+The two baselines returned identical assistant text on every paired issue. The proxy converted nine responses into native actions. The one patch added an unrelated database configuration file in Click 3578. Every independently graded issue remained unresolved. Mean steps to successful resolution is undefined. The SDK requested 160 output tokens, but this Ollama release honored its 512-token model default. A treatment completion reached that default. The different arm order and changing host load limit interpretation of latency.
+
+Read the [IEEE evidence report](report/report.pdf), [per-attempt measurements](analysis/runs.csv), [failure taxonomy](analysis/failure_taxonomy.csv), and [raw evidence](results/). The [token limit replay](practice/token_limit/observed.json) documents the version-specific request-field mismatch.
+
 ## Task population
 
 The four SWE-bench Lite instances come from one pinned snapshot of 300 test instances. The sampler hashes the literal ID and each instance ID, sorts the resulting 256-bit keys, and takes the first four. This is reproducible across runtimes and dataset row orders. The original problem statements are passed verbatim. One SymPy issue includes a suggested code change in the original prompt, which matters when interpreting performance on that case.
@@ -12,7 +24,7 @@ The four SWE-bench Lite instances come from one pinned snapshot of 300 test inst
 | SWE-bench | sympy__sympy-24213 | Dimensional equivalence when adding quantities |
 | SWE-bench | sympy__sympy-22005 | Detecting polynomial systems with infinitely many solutions |
 | SWE-bench | psf__requests-3362 | Unicode decoding in streamed response content |
-| Click | click-3578 | Duplicated brackets around choices in usage text |
+| Click | click-3578 | Issue reports a required choice appearing optional. Held-out tests check duplicate brackets on optional Choice and DateTime arguments. |
 | Click | click-3653 | ANSI escapes in confirmation prompts |
 | Click | click-3678 | Parameters named `help` interfere with option handling |
 | Click | click-3902 | Help formatter breaks options at a hyphen |
@@ -58,6 +70,7 @@ Use PowerShell with Docker Desktop in Linux-container mode, Git, the GitHub CLI,
 ```powershell
 python -m pip install pyarrow==20.0.0
 python manifests/sample_benchmark.py --university-id 202200168 --output manifests/assigned_instances.json
+python manifests/cache_bases.py --out .cache
 python manifests/prepare_click.py --as-of 2026-11-28 --output .cache/click-refresh.json
 git clone https://github.com/pallets/click.git .cache/click
 ./harness/start_ollama.ps1
@@ -77,23 +90,32 @@ python harness/grade_click.py --manifest manifests/live_repo_manifest.json --ins
 Use a fresh output directory for a new experiment. An existing attempt is detected and kept intact. Independent grading can resume from its saved patch. If setup fails before any model response, retain the setup diagnostics separately and repair the environment before enrolling the task.
 
 ```powershell
-python harness/run_eval.py --arm baseline-16k --cache-root .cache --image-map manifests/worker_images.json
-python harness/run_eval.py --arm baseline-32k --cache-root .cache --image-map manifests/worker_images.json
-python analysis/parse_trajectories.py --out analysis/first-pass
+python harness/run_eval.py --arm baseline-16k --cache-root .cache --image-map manifests/worker_images.json --out .cache/reproduction
+python harness/run_eval.py --arm baseline-32k --cache-root .cache --image-map manifests/worker_images.json --out .cache/reproduction
+python analysis/parse_trajectories.py --results .cache/reproduction --out .cache/baseline-analysis
 ```
 
-The candidate intervention handles responses containing one complete, schema-valid tool call inside a JSON code fence. Instructions and offline replay checks are in [the intervention directory](intervention/README.md). Once the baseline review establishes which failure predominates, the matching 16K ablation can run through the proxy. Its decision logs are saved with each attempt.
+The selected intervention handles a single bare or fenced JSON tool call whose arguments match the declared schema. The baseline evidence and selection decision are recorded in [the ablation decision](intervention/selection.md). Service setup and replay checks are in [the intervention directory](intervention/README.md). Each treatment attempt includes its own proxy decision log.
 
 ```powershell
 docker compose -f harness/docker-compose.yml -f intervention/docker-compose.yml up -d --build intervention
-python harness/run_eval.py --arm intervention-16k --cache-root .cache --image-map manifests/worker_images.json
+python harness/run_eval.py --arm intervention-16k --cache-root .cache --image-map manifests/worker_images.json --out .cache/reproduction
+python analysis/parse_trajectories.py --results .cache/reproduction --out .cache/reproduction-analysis
+```
+
+To reproduce the published summaries from the saved evidence, run the following in a fresh output directory. The qualitative reviews apply to these specific trajectories.
+
+```powershell
+python analysis/parse_trajectories.py --results results --out .cache/audit --reviews analysis/baseline_review.csv --reviews analysis/intervention_review.csv
+python report/build_tables.py --analysis .cache/audit --out report/tables.tex
+tectonic report/report.tex
 ```
 
 On a host with limited Docker storage, the benchmark grader supports `--backend source` (or `SW403_GRADE_BACKEND=source`). This path uses the pinned official test directives and log parser on a shallow source snapshot with a frozen Python 3.8 test environment. It requires a buggy-base failure and a gold pass before scoring a nonempty candidate. The backend and control evidence are recorded with each verdict. A verified compressed image cache can reside on another drive when using the canonical instance-image backend. On this machine, base checkouts are under `../.runtime/benchmark-bases`, Click is under `../.work/click`, and passing `--benchmark-cache ../.runtime/benchmark-bases --cache-root ../.work` reuses them.
 
 ## Scoring and review
 
-The official SWE-bench harness applies the candidate in an independent task container and scores its fail-to-pass and pass-to-pass tests. The Click grader checks regression sensitivity on the buggy base and on the maintainer's production changes. It then applies the candidate's package changes to the base with the same held-out tests. Resolution requires the full default suite to exit successfully and every test that passed on the gold control to pass on the candidate. The repository's default pytest configuration deselects opt-in stress cases. Its platform-specific skips remain visible in JUnit XML.
+All twelve formal SWE-bench patches were empty and received an unresolved verdict under the official empty-prediction convention, without launching hidden tests. The separate Django calibration exercised held-out fail-to-pass and pass-to-pass cases. For nonempty benchmark patches, the grader supports the canonical instance harness or the calibrated source backend. The Click grader checks regression sensitivity on the buggy base and on the maintainer's production changes. It then applies the candidate's package changes to the base with the same held-out tests. Resolution requires the full default suite to exit successfully and every test that passed on the gold control to pass on the candidate. The repository's default pytest configuration deselects opt-in stress cases. Its platform-specific skips remain visible in JUnit XML.
 
 An SDK `ActionEvent` counts as one step. A tool observation does not increment this count. `mean_steps_resolved` uses only resolved attempts. The all-attempt mean reports its observed denominator. Token counts come from SDK usage, and wall time covers issue delivery through the end of the agent loop. Pass@1 is calculated only when the entire planned arm has a verdict. A grading outage produces an unknown value. An independently graded empty patch can legitimately fail.
 

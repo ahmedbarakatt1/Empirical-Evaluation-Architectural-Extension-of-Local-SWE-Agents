@@ -1,17 +1,17 @@
 \newcommand{\scoretable}{\begin{tabular}{lrrrr}
 \hline
 Arm & Graded & Solved & Pass@1 & Steps$^a$ \\
-16K & 0/8 & 0 & --- & --- \\
-32K & 0/8 & 0 & --- & --- \\
-16K + tool & 0/8 & 0 & --- & --- \\\hline
+16K & 8/8 & 0 & 0.0\% & --- \\
+32K & 8/8 & 0 & 0.0\% & --- \\
+16K + proxy & 8/8 & 0 & 0.0\% & --- \\\hline
 \end{tabular}}
 
-\newcommand{\costtable}{\begin{tabular}{lrrr}
+\newcommand{\costtable}{\begin{tabular}{lrrrr}
 \hline
-Arm & Prompt & Output & Seconds$^b$ \\
-16K & --- & --- & --- \\
-32K & --- & --- & --- \\
-16K + tool & --- & --- & --- \\\hline
+Arm & Prompt & Output & Actions & Seconds$^b$ \\
+16K & 21,792 & 460 & 0.0 & 121.3 \\
+32K & 21,792 & 460 & 0.0 & 34.1 \\
+16K + proxy & 55,680 & 1,206 & 1.1 & 105.8 \\\hline
 \end{tabular}}
 
 \newcommand{\controltable}{\begin{tabular}{rrrr}
@@ -21,4 +21,17 @@ PR & Failing on base & Passing on gold & Gold failures \\
 3653 & 2 & 1681 & 0 \\
 3678 & 10 & 1902 & 0 \\
 3902 & 10 & 2626 & 0 \\\hline
+\end{tabular}}
+
+\newcommand{\casetable}{\begin{tabular}{lrrrr}
+\hline
+Issue & Calls adapted & Actions & Patch (B) & Solved \\
+Django 13660 & 0 & 0 & 0 & no \\
+SymPy 24213 & 1 & 1 & 0 & no \\
+SymPy 22005 & 1 & 1 & 0 & no \\
+Requests 3362 & 0 & 0 & 0 & no \\
+Click 3578 & 2 & 2 & 265 & no \\
+Click 3653 & 1 & 1 & 0 & no \\
+Click 3678 & 3 & 3 & 0 & no \\
+Click 3902 & 1 & 1 & 0 & no \\\hline
 \end{tabular}}

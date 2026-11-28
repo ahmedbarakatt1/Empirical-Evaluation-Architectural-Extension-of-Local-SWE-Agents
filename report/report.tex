@@ -1,6 +1,7 @@
 \documentclass[conference]{IEEEtran}
 \usepackage[T1]{fontenc}
 \usepackage{url}
+\usepackage{balance}
 \usepackage[hidelinks]{hyperref}
 \input{tables}
 \begin{document}
@@ -32,17 +33,23 @@ Click marks high-iteration stress tests separately and excludes them from the de
 \input{findings}
 \section{Threats to validity}
 \subsection{Internal validity}
-The same weights, prompt, tool set, iteration limit and decoding parameters are used in both context arms. Fixed temperature limits one source of variation. It cannot guarantee identical execution timing, task scheduling or model outputs across machines. The laptop hosts other processes. Warm model pages, prompt caches and changes in available CPU time can affect a latency comparison. Reversing task order helps distribute some order effects. A second study could randomize arm order independently within each issue and use repeated trials to estimate variance.
+The same weights, prompt, tool set, iteration limit and decoding parameters are used in both context arms. Fixed temperature limits one source of variation. It cannot guarantee identical execution timing across machines. The laptop hosts other processes. Warm model pages, prompt caches and changes in available CPU time can affect latency. A second study could randomize arm order independently within each issue and use repeated trials to estimate variance.
+
+The output budget is a measured integration limitation. An isolated transport replay with OpenHands 1.64.1 and LiteLLM 1.108.3 observed \texttt{max\_completion\_tokens} set to 160 on both HTTP hops. Ollama 0.9.6 maps the older \texttt{max\_tokens} field to its prediction limit. The local model configuration permits 512. The 512-token second completion in the SymPy treatment run is consistent with that implementation. The replay has its own evidence record because the live proxy stores message hashes.
 
 Selecting an intervention using failures in these same cases can favor a mitigation tailored to the panel. Paired reruns can measure a change on these eight issues. A separate sample would be needed to establish generalization. Reporting both improvements and regressions limits the temptation to focus only on favorable examples.
 
 \subsection{External validity}
-The eight issues span four Python projects. Half involve one command-line framework, and its regressions can often be exercised by using inputs and checking strings. The task mix underrepresents service deployment, large dependency graphs and non-Python build systems. A 1.5B quantized model with a 160-token output budget can behave differently from a larger model using the same nominal window. The results should travel with the model digest, tool definitions and host fingerprint.
+The eight issues span four Python projects. Half involve one command-line framework, and its regressions can often be exercised by using inputs and checking strings. The task mix underrepresents service deployment, large dependency graphs and non-Python build systems. A 1.5B quantized model can behave differently from a larger model using the same nominal window. The results should travel with the model digest, tool definitions and host fingerprint.
 
 Benchmark contamination is plausible because the original repositories, issues and patches are public. One sampled SymPy prompt embeds a suggested diff. Preserving it keeps the benchmark input reproducible, but success could reflect following a public suggestion. Click's more recent PRs provide a complementary workload. Recency alone cannot establish what a trained model has seen, and some linked Click issues predate their eventual fixes.
 
 \subsection{Construct validity}
-Pass@1 is conditional on the oracle. A patch can satisfy every selected test while missing cases that maintainers care about. Conversely, a sound design change that needs files outside the Click production package cannot be fully represented by this grader. The four selected maintainer fixes fit the allowed path. A single action may run a substantial shell program, whereas another only reads a file. Steps, tokens and seconds therefore capture different kinds of cost. Finally, classifying a trajectory requires interpreting whether a tool error helped reproduce the defect or blocked the investigation. Explicit event references make those judgments reviewable.
+Pass@1 is conditional on the oracle. A patch can satisfy every selected test while missing cases that maintainers care about. For Click 3578, the prompt says a required Choice appears optional, while the hidden tests check duplicate brackets for optional Choice and DateTime arguments. Click PR 3902 closes two linked issues. Its full PR test patch can demand behavior beyond the one issue description supplied to the agent. A sound design change needing files outside the Click production package also cannot be fully represented by this grader. The selected maintainer fixes fit the allowed path. One action may run a substantial shell program, whereas another only reads a file. Steps, tokens and seconds therefore capture different kinds of cost. Classifying a trajectory requires interpreting whether a tool error helped reproduce the defect or blocked the investigation. Explicit event references make those judgments reviewable.
+
+\balance
+\section{Conclusion}
+On this eight-issue panel the context limit never bound the first response. The local model proposed actions in ordinary assistant text and terminated before inspecting the codebase. Converting validated proposals into native tool calls let the agent inspect real source and create a file. The independent tests then showed that none of these actions repaired an issue. This separation of protocol reliability from software correctness is the main result of the ablation. A follow-up study could test whether feedback about nonexistent paths improves localization on a new sample while retaining the same held-out scoring procedure.
 
 \section*{Authorship and tool use}
 OpenAI Codex prepared the harness, ran setup and grading checks, assisted with the experiment, and drafted this reference text. The local Qwen model is the system under evaluation. Its actions and patches are stored separately from the evaluation tooling. The course requires disclosure of AI assistance and the student's own review and writing.

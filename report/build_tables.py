@@ -1,6 +1,7 @@
 """Build LaTeX tables directly from the grader and trajectory-analysis outputs."""
 
 import argparse
+import csv
 import json
 from pathlib import Path
 
@@ -24,6 +25,8 @@ def main():
     p.add_argument("--out", type=Path, default=ROOT / "report" / "tables.tex")
     args = p.parse_args()
     summary = json.loads((args.analysis / "summary.json").read_text())
+    with (args.analysis / "runs.csv").open(encoding="utf-8", newline="") as file:
+        detail = list(csv.DictReader(file))
     scores = [["Arm", "Graded", "Solved", "Pass@1", "Steps$^a$"]]
     costs = [["Arm", "Prompt", "Output", "Actions", "Seconds$^b$"]]
     for arm, name in (("baseline-16k", "16K"), ("baseline-32k", "32K"),
@@ -41,10 +44,22 @@ def main():
         if row["status"] == "controls_validated":
             controls.append([row["instance_id"].split("-")[-1], counts["base"]["failure"],
                              counts["gold"]["pass"], counts["gold"].get("failure", 0)])
+    cases = [["Issue", "Calls adapted", "Actions", "Patch (B)", "Solved"]]
+    for row in detail:
+        if row["arm"] != "intervention-16k":
+            continue
+        key = row["instance_id"]
+        name = key.replace("django__django-", "Django ").replace("sympy__sympy-", "SymPy ")
+        name = name.replace("psf__requests-", "Requests ").replace("click-", "Click ")
+        patch = args.results / row["arm"] / key / "candidate.patch"
+        cases.append([name, row["proxy_repairs"] or "---", row["steps"] or "---",
+                      value(patch.stat().st_size) if patch.is_file() else "---",
+                      {"True": "yes", "False": "no"}.get(row["resolved"], "---")])
     content = "\n".join("\\newcommand{\\" + macro + "}{" + table(rows, layout) + "}\n"
                         for macro, rows, layout in (("scoretable", scores, "lrrrr"),
                                                     ("costtable", costs, "lrrrr"),
-                                                    ("controltable", controls, "rrrr")))
+                                                    ("controltable", controls, "rrrr"),
+                                                    ("casetable", cases, "lrrrr")))
     args.out.write_text(content, encoding="utf-8")
 
 
