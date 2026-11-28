@@ -1,0 +1,50 @@
+Processing /tmp/repo
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: click
+  Building wheel for click (pyproject.toml): started
+  Building wheel for click (pyproject.toml): finished with status 'done'
+  Created wheel for click: filename=click-8.4.2.dev0-py3-none-any.whl size=119682 sha256=6d46e3a2b80471df2e8bd2255a605b122fac93c76fc2ae3c51dbd18d6fdfb8c7
+  Stored in directory: /tmp/pip-ephem-wheel-cache-8z1jbglo/wheels/82/2c/4a/3604515d8fa4245e3afcc48a9a77fcfd9d1838224433f78411
+Successfully built click
+Installing collected packages: click
+Successfully installed click-8.4.2.dev0
+........................................................................ [  4%]
+........................................................................ [  8%]
+..................................FF........................x........... [ 12%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 47%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+..............................sssssssssssssssssssss................ss... [ 77%]
+........................................................................ [ 81%]
+........................................................................ [ 85%]
+.........................................s.............................. [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 98%]
+...........................                                              [100%]
+=================================== FAILURES ===================================
+____________________ test_choice_argument_optional_metavar _____________________
+tests/test_basic.py:591: in test_choice_argument_optional_metavar
+    assert "Usage: cli-variadic [OPTIONS] [foo|bar|baz]...\n" in variadic
+E   AssertionError: assert 'Usage: cli-variadic [OPTIONS] [foo|bar|baz]...\n' in 'Usage: cli-variadic [OPTIONS] [[foo|bar|baz]]...\n\nOptions:\n  --help  Show this message and exit.\n'
+___________________ test_datetime_argument_optional_metavar ____________________
+tests/test_basic.py:608: in test_datetime_argument_optional_metavar
+    assert "Usage: cli [OPTIONS] [%Y-%m-%d]\n" in result.output
+E   AssertionError: assert 'Usage: cli [OPTIONS] [%Y-%m-%d]\n' in 'Usage: cli [OPTIONS] [[%Y-%m-%d]]\n\nOptions:\n  --help  Show this message and exit.\n'
+E    +  where 'Usage: cli [OPTIONS] [[%Y-%m-%d]]\n\nOptions:\n  --help  Show this message and exit.\n' = <Result okay>.output
+--------------------- generated xml file: /tmp/results.xml ---------------------
+=========================== short test summary info ============================
+FAILED tests/test_basic.py::test_choice_argument_optional_metavar - Assertion...
+FAILED tests/test_basic.py::test_datetime_argument_optional_metavar - Asserti...
+2 failed, 1656 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.59s

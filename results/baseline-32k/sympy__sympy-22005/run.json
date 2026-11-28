@@ -1,0 +1,24 @@
+{
+  "task": {
+    "instance_id": "sympy__sympy-22005",
+    "repo": "sympy/sympy",
+    "base_commit": "2c83657ff1c62fc2761b639469fdac7f7561a72a",
+    "problem_statement": "detection of infinite solution request\n```python\r\n>>> solve_poly_system((x - 1,), x, y)\r\nTraceback (most recent call last):\r\n...\r\nNotImplementedError:\r\nonly zero-dimensional systems supported (finite number of solutions)\r\n>>> solve_poly_system((y - 1,), x, y)  <--- this is not handled correctly\r\n[(1,)]\r\n```\r\n```diff\r\ndiff --git a/sympy/solvers/polysys.py b/sympy/solvers/polysys.py\r\nindex b9809fd4e9..674322d4eb 100644\r\n--- a/sympy/solvers/polysys.py\r\n+++ b/sympy/solvers/polysys.py\r\n@@ -240,7 +240,7 @@ def _solve_reduced_system(system, gens, entry=False):\r\n \r\n         univariate = list(filter(_is_univariate, basis))\r\n \r\n-        if len(univariate) == 1:\r\n+        if len(univariate) == 1 and len(gens) == 1:\r\n             f = univariate.pop()\r\n         else:\r\n             raise NotImplementedError(filldedent('''\r\ndiff --git a/sympy/solvers/tests/test_polysys.py b/sympy/solvers/tests/test_polysys.py\r\nindex 58419f8762..9e674a6fe6 100644\r\n--- a/sympy/solvers/tests/test_polysys.py\r\n+++ b/sympy/solvers/tests/test_polysys.py\r\n@@ -48,6 +48,10 @@ def test_solve_poly_system():\r\n     raises(NotImplementedError, lambda: solve_poly_system(\r\n         [z, -2*x*y**2 + x + y**2*z, y**2*(-z - 4) + 2]))\r\n     raises(PolynomialError, lambda: solve_poly_system([1/x], x))\r\n+    raises(NotImplementedError, lambda: solve_poly_system(\r\n+        Poly(x - 1, x, y), (x, y)))\r\n+    raises(NotImplementedError, lambda: solve_poly_system(\r\n+        Poly(y - 1, x, y), (x, y)))\r\n \r\n \r\n def test_solve_biquadratic():\r\n```\n"
+  },
+  "model": "sw403-32k",
+  "base_url": "http://litellm:4000/v1",
+  "context": 32768,
+  "max_iterations": 12,
+  "system_prompt_profile": "compact",
+  "max_output_tokens": 160,
+  "instance_id": "sympy__sympy-22005",
+  "image_id": "sha256:d2fdb2fa4b50eed9190b9e3061342c805e00cfa66f1d05bafa6033a00b9c32cb",
+  "ollama_digest": "7eb2fb8cc95f6866b860639010a163be630d017bd12e13d32b2ba3ff67ee73b8",
+  "timeout_seconds": 1200,
+  "started_utc": "2026-11-28T06:54:44.796967+00:00",
+  "timed_out": false,
+  "exit_code": 0,
+  "error": null,
+  "container_wall_seconds": 48.25,
+  "ended_utc": "2026-11-28T06:55:34.308121+00:00"
+}

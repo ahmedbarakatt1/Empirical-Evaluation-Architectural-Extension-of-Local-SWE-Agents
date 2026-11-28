@@ -1,0 +1,24 @@
+{
+  "task": {
+    "instance_id": "psf__requests-3362",
+    "repo": "psf/requests",
+    "base_commit": "36453b95b13079296776d11b09cab2567ea3e703",
+    "problem_statement": "Uncertain about content/text vs iter_content(decode_unicode=True/False)\nWhen requesting an application/json document, I'm seeing `next(r.iter_content(16*1024, decode_unicode=True))` returning bytes, whereas `r.text` returns unicode. My understanding was that both should return a unicode object. In essence, I thought \"iter_content\" was equivalent to \"iter_text\" when decode_unicode was True. Have I misunderstood something? I can provide an example if needed.\n\nFor reference, I'm using python 3.5.1 and requests 2.10.0.\n\nThanks!\n\n"
+  },
+  "model": "sw403-32k",
+  "base_url": "http://litellm:4000/v1",
+  "context": 32768,
+  "max_iterations": 12,
+  "system_prompt_profile": "compact",
+  "max_output_tokens": 160,
+  "instance_id": "psf__requests-3362",
+  "image_id": "sha256:d2fdb2fa4b50eed9190b9e3061342c805e00cfa66f1d05bafa6033a00b9c32cb",
+  "ollama_digest": "7eb2fb8cc95f6866b860639010a163be630d017bd12e13d32b2ba3ff67ee73b8",
+  "timeout_seconds": 1200,
+  "started_utc": "2026-11-28T06:54:07.369643+00:00",
+  "timed_out": false,
+  "exit_code": 0,
+  "error": null,
+  "container_wall_seconds": 35.046000000002095,
+  "ended_utc": "2026-11-28T06:54:43.122741+00:00"
+}

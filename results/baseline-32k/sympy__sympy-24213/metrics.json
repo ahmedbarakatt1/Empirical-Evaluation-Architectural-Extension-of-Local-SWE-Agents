@@ -1,0 +1,52 @@
+{
+  "sdk_version": "1.64.1",
+  "litellm_version": "1.108.3",
+  "execution_status": "finished",
+  "prompt_tokens": 2601,
+  "completion_tokens": 52,
+  "wall_seconds": 16.689851140999963,
+  "error": null,
+  "sdk_metrics": {
+    "model_name": "default",
+    "accumulated_cost": 0.0,
+    "max_budget_per_task": null,
+    "accumulated_token_usage": {
+      "model": "default",
+      "prompt_tokens": 2601,
+      "completion_tokens": 52,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 0,
+      "context_window": 32768,
+      "per_turn_token": 2653,
+      "response_id": ""
+    },
+    "costs": [
+      {
+        "model": "openai/sw403-32k",
+        "cost": 0.0,
+        "timestamp": 1795848972.146513
+      }
+    ],
+    "response_latencies": [
+      {
+        "model": "openai/sw403-32k",
+        "latency": 16.57339358329773,
+        "response_id": "chatcmpl-d2fef3e7-987d-4218-a50c-3b525cbf0127"
+      }
+    ],
+    "token_usages": [
+      {
+        "model": "openai/sw403-32k",
+        "prompt_tokens": 2601,
+        "completion_tokens": 52,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 0,
+        "context_window": 32768,
+        "per_turn_token": 2653,
+        "response_id": "chatcmpl-d2fef3e7-987d-4218-a50c-3b525cbf0127"
+      }
+    ]
+  }
+}

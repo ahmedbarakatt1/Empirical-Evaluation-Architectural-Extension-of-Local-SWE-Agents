@@ -1,0 +1,27 @@
++----------------------------------------------------------------------+
+|  OpenHands SDK v1.64.1                                               |
+|                                                                      |
+|  Report a bug: github.com/OpenHands/software-agent-sdk/issues        |
+|  Get help: openhands.dev/joinslack                                   |
+|  Scale up: openhands.dev/product/sdk                                 |
+|                                                                      |
+|  Set OPENHANDS_SUPPRESS_BANNER=1 to hide this message                |
++----------------------------------------------------------------------+
+
+[11/28/26 06:45:17] WARNING  No persistence_dir provided; falling   state.py:688
+                             back to InMemoryFileStore. EventLog                
+                             data will not persist across requests.             
+[11/28/26 06:45:17] INFO     Created new conversation               state.py:773
+                             703dfcd9-bac2-4160-966d-80a9c9389155               
+[11/28/26 06:45:17] INFO     Confirmation policy set  local_conversation.py:3417
+                             to: kind='NeverConfirm'                            
+[11/28/26 06:45:17] INFO     FileEditor initialized with cwd:      editor.py:125
+                             /home/agent/work                                   
+[11/28/26 06:45:17] INFO     TmuxPanePool initialized:     tmux_pane_pool.py:152
+                             session=openhands-pool-None-f                      
+                             7840663-4bfb-4fed-9575-d0738d                      
+                             465a1c, max_panes=4                                
+[11/28/26 06:45:17] INFO     TerminalExecutor initialized (pool      impl.py:170
+                             mode) working_dir: /home/agent/work,               
+                             username: None, max_panes: 4                       
+[11/28/26 06:45:17] INFO     Loaded 2 tools from spec                base.py:599
