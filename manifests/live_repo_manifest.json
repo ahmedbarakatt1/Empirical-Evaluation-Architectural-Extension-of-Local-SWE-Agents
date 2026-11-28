@@ -1,0 +1,67 @@
+{
+  "registration_status": "selected by Ahmed Barakat via delegated selection; course-sheet claim unverified",
+  "as_of": "2026-11-28",
+  "repo_url": "https://github.com/pallets/click",
+  "stars_at_fetch": 17852,
+  "instances": [
+    {
+      "instance_id": "click-3578",
+      "repo": "pallets/click",
+      "repo_url": "https://github.com/pallets/click",
+      "pr_url": "https://github.com/pallets/click/pull/3578",
+      "issue_url": "https://github.com/pallets/click/issues/1272",
+      "merged_at": "2026-06-13T03:59:03Z",
+      "base_commit": "d9ff13369ac78d9acff693faa79f26badd566ab3",
+      "merge_commit": "09195f6a92972c4e1bbb5493686456e6ba624520",
+      "problem_statement": "Choices.get_metavar makes all choices look optional\n\nCreating a required parameter with a `Choice` type leads to confusing helpstrings.\r\n\r\nFrom https://en.wikipedia.org/wiki/Command-line_interface#Command_description_syntax \r\n\r\n> Built-in usage help and man pages commonly employ a small syntax to describe the valid command form:\r\n> * angle brackets for required parameters: `ping <hostname>`\r\n> * square brackets for optional parameters: `mkdir [-p] <dirname>`\r\n> * ellipses for repeated items: `cp <source1> [source2...] <dest>`\r\n> * vertical bars for choice of items: `netstat {-t|-u}`",
+      "test_paths": [
+        "tests/test_basic.py"
+      ]
+    },
+    {
+      "instance_id": "click-3653",
+      "repo": "pallets/click",
+      "repo_url": "https://github.com/pallets/click",
+      "pr_url": "https://github.com/pallets/click/pull/3653",
+      "issue_url": "https://github.com/pallets/click/issues/3572",
+      "merged_at": "2026-07-02T23:39:10Z",
+      "base_commit": "6ec99f89261b32f8a50848786eca055e1967659f",
+      "merge_commit": "fe3ad76e5807e7a401ed7520f051071c6ae1fa6e",
+      "problem_statement": "ANSI codes not stripped from click.confirm after upgrading to click 8.4\n\n<!--\nThis issue tracker is a tool to address bugs in Click itself. Please use\nGitHub Discussions or the Pallets Discord for questions about your own code.\n\nReplace this comment with a clear outline of what the bug is.\n-->\nI had failing unit tests after upgrading to click 8.4.1. I was able to address some \nby using `runner.invoke(cmd, color=False)`, but that didn't help for commands\nthat use `click.confirm()`\n\n<!--\nDescribe how to replicate the bug.\n\nInclude a minimal reproducible example that demonstrates the bug.\nInclude the full traceback if there was an exception.\n-->\n\nThis test script `test_repro.py` replicates the issue.\n```\nimport click\nfrom click.testing import CliRunner\n\n\n@click.command()\ndef cmd():\n    click.echo(click.style('Hello World!', fg='green'))\n\n\n@click.command()\ndef cmd_confirm():\n    click.confirm(click.style('Hello World!', fg='green'), abort=True)\n\n\ndef test_echo_strips_ansi_with_color_false():\n    runner = CliRunner()\n    result = runner.invoke(cmd, color=False)\n    assert result.output == \"Hello World!\\n\"\n\n\ndef test_confirm_strips_ansi_with_color_false():\n    runner = CliRunner()\n    result = runner.invoke(cmd_confirm, input=\"Y\", color=False)\n    assert result.output == \"Hello World! [y/N]: Y\\n\"  # FAILS: ANSI codes present\n```\n\nWith click 8.3.3 both tests pass. With click 8.4.0 and 8.4.1, the `test_confirm_strips_ansi_with_color_false` test fails:\n\n```\nuvx --with click==8.4 pytest test_repro.py\n...\n================================================ FAILURES ================================================\n_______________________________ test_confirm_strips_ansi_with_color_false ________________________________\n\n    def test_confirm_strips_ansi_with_color_false():\n        runner = CliRunner()\n        result = runner.invoke(cmd_confirm, input=\"Y\", color=False)\n>       assert result.output == \"Hello World! [y/N]: Y\\n\"  # FAILS: ANSI codes present\n```\n\n<!--\nDescribe the expected behavior that should have happened but didn't.\n-->\nThe ansi codes should be stripped when running click.confirm, as they are for click.echo.\n\nEnvironment:\n\n- Python version: 3.13\n- Click version: 8.4.1\n- MacOS\n\n",
+      "test_paths": [
+        "tests/test_termui.py"
+      ]
+    },
+    {
+      "instance_id": "click-3678",
+      "repo": "pallets/click",
+      "repo_url": "https://github.com/pallets/click",
+      "pr_url": "https://github.com/pallets/click/pull/3678",
+      "issue_url": "https://github.com/pallets/click/issues/2819",
+      "merged_at": "2026-07-10T03:24:09Z",
+      "base_commit": "8c1a0a7abbc1c36f70d1f65f3604acc46c5ce6ab",
+      "merge_commit": "b67832c2167e5b0ff6764a8c04a0a9087e697b5a",
+      "problem_statement": "help not resolving automatically\n\nFrom the docs: \r\n\r\nThe help parameter is implemented in Click in a very special manner. Unlike regular parameters it’s automatically added by Click for any command and it performs automatic conflict resolution. By default it’s called --help, but this can be changed. If a command itself implements a parameter with the same name, the default help parameter stops accepting it. There is a context setting that can be used to override the names of the help parameters called [help_option_names](https://click.palletsprojects.com/en/stable/api/#click.Context.help_option_names).\r\n\r\nWhat is wrong: \r\nHelp does not automatically resolve if there is an arg or kwarg called help. In the sample the file is called help.py\r\n\r\n``` \r\nimport click\r\n\r\n# This works \r\n@click.command()\r\n@click.argument('helps')\r\ndef this_works(helps):\r\n    print(helps)\r\n\r\n# > python -m help this\r\n# this\r\n\r\n# > python -m help --help\r\n# Usage: help.py [OPTIONS] HELPS\r\n\r\n# Options:\r\n#   --help  Show this message and exit.\r\n\r\n# This does not work\r\n@click.command()\r\n@click.argument('help')\r\ndef this_does_not_work(help):\r\n    print(help)\r\n\r\n# > python -m help this\r\n# Usage: help.py [OPTIONS] HELP\r\n# Try 'help.py --help' for help.\r\n\r\n# Error: Invalid value for '--help': 'this' is not a valid boolean.\r\n\r\n# > python -m help --help\r\n# Usage: help.py [OPTIONS] HELP\r\n# Try 'help.py --help' for help.\r\n\r\n# Error: Missing argument 'HELP'.\r\n\r\n# This does not work\r\n@click.command()\r\n@click.option('--help', default='this_2')\r\ndef this_does_not_work_also(help='this_2'):\r\n    print(help)\r\n\r\n# > python -m help \r\n# None\r\n\r\n# > python -m help --help\r\n# Error: Option '--help' requires an argument.\r\n\r\nif __name__ == '__main__':\r\n    #this_works()\r\n    #this_does_not_work()\r\n    this_does_not_work_also()\r\n\r\n```\r\n- Python version: 3.10.15\r\n- Click version: 8.1.7\r\n",
+      "test_paths": [
+        "tests/test_basic.py",
+        "tests/test_info_dict.py",
+        "tests/test_options.py"
+      ]
+    },
+    {
+      "instance_id": "click-3902",
+      "repo": "pallets/click",
+      "repo_url": "https://github.com/pallets/click",
+      "pr_url": "https://github.com/pallets/click/pull/3902",
+      "issue_url": "https://github.com/pallets/click/issues/3362",
+      "merged_at": "2026-11-12T16:28:55Z",
+      "base_commit": "8abb77a8432e03ed14a95f972b44f905279415a7",
+      "merge_commit": "a46a95c733d0ed72f63cd2915f2bc4a09a7179f9",
+      "problem_statement": "`HelpFormatter.write_usage` breaks options at a hyphen\n\nIf an option containing a hyphen in its name is printed at the line break limit, it’s broken at the hyphen.\n\n### Reproduction\n\n```python\nimport click\n\noptions = [\n    \"--enable-verbose-logging\",\n    \"--output-file-path\",\n    \"--max-retry-count\",\n    \"--disable-cache-mode\",\n    \"--config-file-location\",\n    \"--user-auth-token\",\n    \"--auto-update-interval\",\n    \"--force-overwrite-existing\",\n    \"--network-timeout-seconds\",\n    \"--debug-trace-enabled\",\n]\n\nf = click.HelpFormatter(width=65)\nf.write_usage(\"program\", \" \".join(options))\nprint(f.getvalue())\n```\n\n### Expected output\n```\nUsage: program --enable-verbose-logging --output-file-path\n               --max-retry-count --disable-cache-mode\n               --config-file-location --user-auth-token\n               --auto-update-interval --force-overwrite-existing\n               --network-timeout-seconds --debug-trace-enabled\n```\n\n### Actual output\n```\nUsage: program --enable-verbose-logging --output-file-path --max-\n               retry-count --disable-cache-mode --config-file-\n               location --user-auth-token --auto-update-interval\n               --force-overwrite-existing --network-timeout-\n               seconds --debug-trace-enabled\n```\n\n### Environment\n\n- Python version: 3.12.3\n- Click version: 8.3.1\n\n### Additional information\n\n#### `width` option\n\nThis also happens without specifying `width`. The `width` option is altered in the example to make the issue more frequent.\n\n#### Relevance to other use cases\n\nThis may likely only affect:\n\n- direct users of `click.HelpFormatter`,\n- users of `click.argument` with custom `metavar` containing hyphens. \n\nOn the other hand, `click` prints `[OPTIONS]` instead of listing individual options on the usage line and uses underscores instead of hyphens in argument names (unless specifying `metavar`).\n\n#### Cause\n\nI looked into the code and found that `textwrap.TextWrapper` is used under the hood, which has the [`break_on_hyphens`](https://docs.python.org/3/library/textwrap.html#textwrap.TextWrapper.break_on_hyphens) option. However, there is no option for the `click` user to influence this, apart from reimplementing `HelpFormatter.write_usage` (in a subclass) and `wrap_text`.",
+      "test_paths": [
+        "tests/test_compat.py",
+        "tests/test_formatting.py"
+      ]
+    }
+  ]
+}
