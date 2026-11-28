@@ -166,6 +166,11 @@ def main():
                     cmd.extend(["--controls", calibration])
                 status = invoke("grade_click.py", *cmd, "--repo-cache", cache)
             else:
+                if cache.is_dir():
+                    cmd.extend(["--repo-cache", cache])
+                calibration = args.out / "controls" / "benchmark" / key
+                if (calibration / "grade.json").is_file():
+                    cmd.extend(["--controls", calibration])
                 if args.image_cache:
                     cmd.extend(["--image-cache", args.image_cache])
                 status = invoke("grade_benchmark.py", *cmd)

@@ -1,0 +1,9 @@
+{
+  "source": "UTC filesystem timestamps of first grading log creation and final verdict write on Windows",
+  "start_utc": "2026-11-28T06:18:34.165422+00:00",
+  "end_utc": "2026-11-28T06:20:55.589872+00:00",
+  "max_active_control_containers": 1,
+  "cpu_limit_per_container": 1,
+  "memory_limit_mib_per_container": 768,
+  "overlap": "Concurrent with the first timed Django baseline attempt."
+}

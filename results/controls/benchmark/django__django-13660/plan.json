@@ -1,0 +1,12 @@
+{
+  "base_commit": "50c3ac6fa9b7c8a94a6d1dc87edf775e3bc4d575",
+  "command": "./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel 1",
+  "directives": [
+    "shell.tests"
+  ],
+  "reset_paths": [
+    "tests/shell/tests.py"
+  ],
+  "start_marker": ">>>>> Start Test Output",
+  "end_marker": ">>>>> End Test Output"
+}

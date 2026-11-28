@@ -1,0 +1,21 @@
+{
+  "backend": "source-snapshot-swebench-3.0.17",
+  "base_commit": "50c3ac6fa9b7c8a94a6d1dc87edf775e3bc4d575",
+  "instance_id": "django__django-13660",
+  "target_image_id": "sha256:d2fdb2fa4b50eed9190b9e3061342c805e00cfa66f1d05bafa6033a00b9c32cb",
+  "controller_image_id": "sha256:6c2cc29e226d08129ccab9c3ece64b243c2c30d3ed2baa87332a4aab8ad5aab0",
+  "helper_sha256": "c5b5a27acc730eb64dc2717125cf7df4a8deac14525224d9fffd0f0fcf55bb7f",
+  "hidden_test_sha256": "16e1ec93e3bd734a8426786acea769e92b86ace266b8634138911e2587696c59",
+  "controls_validated": true,
+  "evidence": "oracle-results.json",
+  "control_files": {
+    "base.log": "a1041e3a27f0cbdee2cf3d274e8064d104abccc50899a7654521993a89d9b65c",
+    "gold.log": "7c791a2ecc0509b5f36863cb97479d37f5b64c6b0f0467c2dc0bf214c99cc0f3",
+    "plan.json": "ddba9c0cb1f89acbf928187d754e3115d8bad8898dfd2c6e6e4d130a69310664",
+    "oracle-results.json": "913eaa9f2ec16787c8f98aa3a9fe5b1c45c66eedb00bbb7a5e24074c0521db74"
+  },
+  "status": "controls_validated",
+  "resolved": null,
+  "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "dataset_revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2"
+}
