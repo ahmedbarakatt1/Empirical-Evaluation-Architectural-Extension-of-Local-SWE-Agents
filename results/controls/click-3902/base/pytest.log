@@ -1,0 +1,137 @@
+Processing /tmp/repo
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: click
+  Building wheel for click (pyproject.toml): started
+  Building wheel for click (pyproject.toml): finished with status 'done'
+  Created wheel for click: filename=click-8.6.0.dev0-py3-none-any.whl size=129951 sha256=5158d6d3bcd13a4d224e67a514e644e298d5d424e24add824a52bc87f01a7364
+  Stored in directory: /tmp/pip-ephem-wheel-cache-nbmuehre/wheels/82/2c/4a/3604515d8fa4245e3afcc48a9a77fcfd9d1838224433f78411
+Successfully built click
+Installing collected packages: click
+Successfully installed click-8.6.0.dev0
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+..................................................x..................... [ 13%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 24%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+....FFF.F.......FFFFFF.................................................. [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+..........................................................ssssssssssssss [ 65%]
+sssssss..................ss............................................. [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+.......................................................s................ [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+...........................................................              [100%]
+=================================== FAILURES ===================================
+______________ test_wrap_text_keeps_words_whole[hyphenated-word] _______________
+tests/test_formatting.py:527: in test_wrap_text_keeps_words_whole
+    assert click.formatting.wrap_text(text, width).splitlines() == expected
+E   AssertionError: assert ['Add --avoid...untry roads.'] == ['Add', '--av...ry', 'roads.']
+E     
+E     At index 0 diff: 'Add --avoid-' != 'Add'
+E     Right contains one more item: 'roads.'
+E     Use -v to get more diff
+_________________ test_wrap_text_keeps_words_whole[long-word] __________________
+tests/test_formatting.py:527: in test_wrap_text_keeps_words_whole
+    assert click.formatting.wrap_text(text, width).splitlines() == expected
+E   AssertionError: assert ['Visit Llan'...in', 'Wales.'] == ['Visit', 'Ll..., 'in Wales.']
+E     
+E     At index 0 diff: 'Visit Llan' != 'Visit'
+E     Left contains one more item: 'Wales.'
+E     Use -v to get more diff
+______________ test_wrap_text_keeps_words_whole[styled-long-word] ______________
+tests/test_formatting.py:527: in test_wrap_text_keeps_words_whole
+    assert click.formatting.wrap_text(text, width).splitlines() == expected
+E   AssertionError: assert ['Visit \x1b[...in', 'Wales.'] == ['Visit', '\x..., 'in Wales.']
+E     
+E     At index 0 diff: 'Visit \x1b[31mLlan' != 'Visit'
+E     Left contains one more item: 'Wales.'
+E     Use -v to get more diff
+__________ test_wrap_under_indent_wider_than_width_returns[wrap_text] __________
+tests/test_formatting.py:557: in test_wrap_under_indent_wider_than_width_returns
+    assert not thread.is_alive(), "wrapping did not return"
+E   AssertionError: wrapping did not return
+E   assert not True
+E    +  where True = is_alive()
+E    +    where is_alive = <Thread(Thread-1 (<lambda>), started daemon 139818427680448)>.is_alive
+__ test_help_formatter_write_usage_keeps_arguments_whole[hyphenated-options] ___
+tests/test_formatting.py:710: in test_help_formatter_write_usage_keeps_arguments_whole
+    assert [line.rstrip() for line in f.getvalue().splitlines()] == expected
+E   AssertionError: assert ['Usage: fore...point-offset'] == ['Usage: fore...point-offset']
+E     
+E     At index 1 diff: '                --wind-speed-unit --rain-gauge-location --cloud-' != '                --wind-speed-unit --rain-gauge-location'
+E     Use -v to get more diff
+_ test_help_formatter_write_usage_keeps_arguments_whole[argument-wider-than-line] _
+tests/test_formatting.py:710: in test_help_formatter_write_usage_keeps_arguments_whole
+    assert [line.rstrip() for line in f.getvalue().splitlines()] == expected
+E   AssertionError: assert ['Usage: fore...erature CITY'] == ['Usage: fore...        CITY']
+E     
+E     At index 0 diff: 'Usage: forecast [OPTIONS] --minimum-' != 'Usage: forecast [OPTIONS]'
+E     Right contains one more item: '                CITY'
+E     Use -v to get more diff
+_ test_help_formatter_write_usage_keeps_arguments_whole[arguments-below-program-name] _
+tests/test_formatting.py:710: in test_help_formatter_write_usage_keeps_arguments_whole
+    assert [line.rstrip() for line in f.getvalue().splitlines()] == expected
+E   AssertionError: assert ['Usage: fore...  ightl', ...] == ['Usage: fore...        CITY']
+E     
+E     At index 1 diff: '           [OPTI' != '           [OPTIONS]'
+E     Left contains 6 more items, first extra item: '           mum-n'
+E     Use -v to get more diff
+______________ test_help_formatter_keeps_words_whole[write_usage] ______________
+tests/test_formatting.py:729: in test_help_formatter_keeps_words_whole
+    assert f.getvalue().split()[-len(words) :] == words
+E   AssertionError: assert ['Llan', 'fai...l', 'by', ...] == ['Add', '--av...l', 'by', ...]
+E     
+E     At index 0 diff: 'Llan' != 'Add'
+E     Use -v to get more diff
+______________ test_help_formatter_keeps_words_whole[write_text] _______________
+tests/test_formatting.py:729: in test_help_formatter_keeps_words_whole
+    assert f.getvalue().split()[-len(words) :] == words
+E   AssertionError: assert ['motorways',...l', 'by', ...] == ['Add', '--av...l', 'by', ...]
+E     
+E     At index 0 diff: 'motorways' != 'Add'
+E     Use -v to get more diff
+_______________ test_help_formatter_keeps_words_whole[write_dl] ________________
+tests/test_formatting.py:729: in test_help_formatter_keeps_words_whole
+    assert f.getvalue().split()[-len(words) :] == words
+E   AssertionError: assert ['to', 'visit...l', 'by', ...] == ['Add', '--av...l', 'by', ...]
+E     
+E     At index 0 diff: 'to' != 'Add'
+E     Use -v to get more diff
+--------------------- generated xml file: /tmp/results.xml ---------------------
+=========================== short test summary info ============================
+FAILED tests/test_formatting.py::test_wrap_text_keeps_words_whole[hyphenated-word]
+FAILED tests/test_formatting.py::test_wrap_text_keeps_words_whole[long-word]
+FAILED tests/test_formatting.py::test_wrap_text_keeps_words_whole[styled-long-word]
+FAILED tests/test_formatting.py::test_wrap_under_indent_wider_than_width_returns[wrap_text]
+FAILED tests/test_formatting.py::test_help_formatter_write_usage_keeps_arguments_whole[hyphenated-options]
+FAILED tests/test_formatting.py::test_help_formatter_write_usage_keeps_arguments_whole[argument-wider-than-line]
+FAILED tests/test_formatting.py::test_help_formatter_write_usage_keeps_arguments_whole[arguments-below-program-name]
+FAILED tests/test_formatting.py::test_help_formatter_keeps_words_whole[write_usage]
+FAILED tests/test_formatting.py::test_help_formatter_keeps_words_whole[write_text]
+FAILED tests/test_formatting.py::test_help_formatter_keeps_words_whole[write_dl]
+10 failed, 2616 passed, 24 skipped, 31000 deselected, 1 xfailed in 114.40s (0:01:54)

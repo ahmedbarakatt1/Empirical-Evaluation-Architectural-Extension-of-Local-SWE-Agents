@@ -1,0 +1,39 @@
+{
+  "instance_id": "click-3678",
+  "status": "controls_validated",
+  "resolved": null,
+  "image": "sw403-click-tests:1",
+  "base_commit": "8c1a0a7abbc1c36f70d1f65f3604acc46c5ce6ab",
+  "merge_commit": "b67832c2167e5b0ff6764a8c04a0a9087e697b5a",
+  "candidate_sha256": null,
+  "image_id": "sha256:2302fd5f1c2134145ec3de168caf0d3a38c47f4069cde4da5b29a4344854792f",
+  "hidden_test_patch_sha256": "9378a0efd3da1c574f0bdf46bd44f77e2c67a10cf01312a94e101a31b5663e70",
+  "control_status": "validated",
+  "fail_to_pass": [
+    "tests.test_basic::test_param_named_help[argument]",
+    "tests.test_basic::test_param_named_help[custom-flags]",
+    "tests.test_basic::test_param_named_help[no-collision]",
+    "tests.test_basic::test_param_named_help[option]",
+    "tests.test_basic::test_param_squatting_help_option_name",
+    "tests.test_info_dict::test_command[Command]",
+    "tests.test_info_dict::test_command[Group]",
+    "tests.test_info_dict::test_command[Nested Group]",
+    "tests.test_info_dict::test_context",
+    "tests.test_options::test_argument_sharing_param_name_warning"
+  ],
+  "counts": {
+    "base": {
+      "failure": 10,
+      "pass": 1892,
+      "skipped": 25
+    },
+    "gold": {
+      "pass": 1902,
+      "skipped": 25
+    }
+  },
+  "control_junit_sha256": {
+    "base": "653945fdb704bb77868815748818db1d5a8ac7deef90be6c1b447842924d7f3f",
+    "gold": "135f9fb0371c2f9fc0400c52817068106cedaa5123d94aea5e590c3cce4416db"
+  }
+}

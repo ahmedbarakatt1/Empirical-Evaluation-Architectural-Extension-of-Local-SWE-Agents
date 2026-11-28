@@ -1,0 +1,131 @@
+Processing /tmp/repo
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: click
+  Building wheel for click (pyproject.toml): started
+  Building wheel for click (pyproject.toml): finished with status 'done'
+  Created wheel for click: filename=click-8.5.0.dev0-py3-none-any.whl size=120890 sha256=610f197ca462b5e319f443104cfb1b371cf648c557b6d11121e627d19eb26285
+  Stored in directory: /tmp/pip-ephem-wheel-cache-ce63ljq6/wheels/82/2c/4a/3604515d8fa4245e3afcc48a9a77fcfd9d1838224433f78411
+Successfully built click
+Installing collected packages: click
+Successfully installed click-8.5.0.dev0
+........................................................................ [  3%]
+......................................FFFFF............................. [  7%]
+........................................................................ [ 11%]
+..........x............................................................. [ 14%]
+........................................................................ [ 18%]
+........................................................................ [ 22%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+...........................................................FFFF......... [ 33%]
+........................................................................ [ 37%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 52%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+...................................................F.................... [ 67%]
+........................................................................ [ 70%]
+........................................................ssssssssssssssss [ 74%]
+sssss................ss................................................. [ 78%]
+........................................................................ [ 82%]
+.......................................................................s [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 97%]
+.......................................................                  [100%]
+=================================== FAILURES ===================================
+_____________________ test_param_named_help[no-collision] ______________________
+tests/test_basic.py:62: in test_param_named_help
+    assert help_option.name == "_click_default_help"
+E   AssertionError: assert 'help' == '_click_default_help'
+E     
+E     - _click_default_help
+E     + help
+_______________________ test_param_named_help[argument] ________________________
+tests/test_basic.py:62: in test_param_named_help
+    assert help_option.name == "_click_default_help"
+E   AssertionError: assert 'help' == '_click_default_help'
+E     
+E     - _click_default_help
+E     + help
+________________________ test_param_named_help[option] _________________________
+tests/test_basic.py:62: in test_param_named_help
+    assert help_option.name == "_click_default_help"
+E   AssertionError: assert 'help' == '_click_default_help'
+E     
+E     - _click_default_help
+E     + help
+_____________________ test_param_named_help[custom-flags] ______________________
+tests/test_basic.py:62: in test_param_named_help
+    assert help_option.name == "_click_default_help"
+E   AssertionError: assert 'man' == '_click_default_help'
+E     
+E     - _click_default_help
+E     + man
+____________________ test_param_squatting_help_option_name _____________________
+tests/test_basic.py:83: in test_param_squatting_help_option_name
+    with pytest.warns(UserWarning, match="reserved for the automatic help option"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT WARN. No warnings of type (<class 'UserWarning'>,) were emitted.
+E    Emitted warnings: [].
+____________________________ test_command[Command] _____________________________
+tests/test_info_dict.py:256: in test_command
+    assert out == expect
+E   AssertionError: assert {'deprecated'...': False, ...} == {'deprecated'...': False, ...}
+E     
+E     Omitting 6 identical items, use -vv to show
+E     Differing items:
+E     {'params': [{'count': False, 'default': 1, 'envvar': None, 'flag_value': None, ...}, {'count': False, 'default': False, 'envvar': None, 'flag_value': True, ...}]} != {'params': [{'count': False, 'default': 1, 'envvar': None, 'flag_value': None, ...}, {'count': False, 'default': False, 'envvar': None, 'flag_value': True, ...}]}
+E     Use -v to get more diff
+_____________________________ test_command[Group] ______________________________
+tests/test_info_dict.py:256: in test_command
+    assert out == expect
+E   AssertionError: assert {'chain': Fal...g': None, ...} == {'chain': Fal...g': None, ...}
+E     
+E     Omitting 7 identical items, use -vv to show
+E     Differing items:
+E     {'params': [{'count': False, 'default': False, 'envvar': None, 'flag_value': True, ...}]} != {'params': [{'count': False, 'default': False, 'envvar': None, 'flag_value': True, ...}]}
+E     {'commands': {'hello': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}} != {'commands': {'hello': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}}
+E     Use -v to get more diff
+__________________________ test_command[Nested Group] __________________________
+tests/test_info_dict.py:256: in test_command
+    assert out == expect
+E   AssertionError: assert {'chain': Fal...g': None, ...} == {'chain': Fal...g': None, ...}
+E     
+E     Omitting 7 identical items, use -vv to show
+E     Differing items:
+E     {'params': [{'count': False, 'default': False, 'envvar': None, 'flag_value': True, ...}]} != {'params': [{'count': False, 'default': False, 'envvar': None, 'flag_value': True, ...}]}
+E     {'commands': {'cli': {'chain': False, 'commands': {'hello': {'deprecated': False, 'epilog': None, 'help': None, 'hidde...ated': False, 'epilog': None, ...}, 'test': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}} != {'commands': {'cli': {'chain': False, 'commands': {'hello': {'deprecated': False, 'epilog':...
+E     
+E     ...Full output truncated (2 lines hidden), use '-vv' to show
+_________________________________ test_context _________________________________
+tests/test_info_dict.py:262: in test_context
+    assert out == {
+E   AssertionError: assert {'allow_extra...se, ...}, ...} == {'allow_extra...se, ...}, ...}
+E     
+E     Omitting 5 identical items, use -vv to show
+E     Differing items:
+E     {'command': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}} != {'command': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}
+E     Use -v to get more diff
+___________________ test_argument_sharing_param_name_warning ___________________
+tests/test_options.py:3338: in test_argument_sharing_param_name_warning
+    with pytest.warns(UserWarning, match="'target' is used by an argument"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT WARN. No warnings of type (<class 'UserWarning'>,) were emitted.
+E    Emitted warnings: [].
+--------------------- generated xml file: /tmp/results.xml ---------------------
+=========================== short test summary info ============================
+FAILED tests/test_basic.py::test_param_named_help[no-collision] - AssertionEr...
+FAILED tests/test_basic.py::test_param_named_help[argument] - AssertionError:...
+FAILED tests/test_basic.py::test_param_named_help[option] - AssertionError: a...
+FAILED tests/test_basic.py::test_param_named_help[custom-flags] - AssertionEr...
+FAILED tests/test_basic.py::test_param_squatting_help_option_name - Failed: D...
+FAILED tests/test_info_dict.py::test_command[Command] - AssertionError: asser...
+FAILED tests/test_info_dict.py::test_command[Group] - AssertionError: assert ...
+FAILED tests/test_info_dict.py::test_command[Nested Group] - AssertionError: ...
+FAILED tests/test_info_dict.py::test_context - AssertionError: assert {'allow...
+FAILED tests/test_options.py::test_argument_sharing_param_name_warning - Fail...
+10 failed, 1892 passed, 24 skipped, 31000 deselected, 1 xfailed in 33.04s

@@ -1,0 +1,31 @@
+{
+  "instance_id": "click-3653",
+  "status": "controls_validated",
+  "resolved": null,
+  "image": "sw403-click-tests:1",
+  "base_commit": "6ec99f89261b32f8a50848786eca055e1967659f",
+  "merge_commit": "fe3ad76e5807e7a401ed7520f051071c6ae1fa6e",
+  "candidate_sha256": null,
+  "image_id": "sha256:2302fd5f1c2134145ec3de168caf0d3a38c47f4069cde4da5b29a4344854792f",
+  "hidden_test_patch_sha256": "89700761d9fcf714f049963057ec47d98b1a9a9566090b813495af23e322cd51",
+  "control_status": "validated",
+  "fail_to_pass": [
+    "tests.test_termui::test_prompt_and_confirm_ansi_respects_color[confirm-no-color]",
+    "tests.test_termui::test_prompt_and_confirm_ansi_respects_color[prompt-no-color]"
+  ],
+  "counts": {
+    "base": {
+      "failure": 2,
+      "pass": 1679,
+      "skipped": 25
+    },
+    "gold": {
+      "pass": 1681,
+      "skipped": 25
+    }
+  },
+  "control_junit_sha256": {
+    "base": "8e7e7fe39672b2dfa19014b9a2b68153366600e79d1606b4dd7f00bff10c9bcc",
+    "gold": "838f96b8fbbbd87894dd9f0c920e5f2591e6f8540dedd0c72bcb5306411970c9"
+  }
+}
