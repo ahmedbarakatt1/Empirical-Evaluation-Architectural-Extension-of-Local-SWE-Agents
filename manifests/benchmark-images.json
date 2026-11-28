@@ -1,0 +1,9 @@
+{
+  "platform": "linux/amd64",
+  "instances": {
+    "django__django-13660": "sha256:b5867055fe8595b0b1896f06d950a8a6eae1c687d3833772b5642ae42742e170",
+    "sympy__sympy-24213": "sha256:520c3b73e9160c42fdcd8ea7fa1e126156c639a326743074a622a2261672157e",
+    "sympy__sympy-22005": "sha256:20483d91566c514627412c968450cbf0ae38c592cc6a49580f0af30d2656f66a",
+    "psf__requests-3362": "sha256:d1c8c15eeb5e12b7eb3815307d1131d68c72d53419fa2f8b89bc46bc0009a61b"
+  }
+}

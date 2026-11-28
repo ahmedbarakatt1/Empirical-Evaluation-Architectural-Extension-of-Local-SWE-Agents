@@ -1,0 +1,16 @@
+model_list:
+  - model_name: sw403-32k
+    litellm_params:
+      model: openai/sw403-32k
+      api_base: http://ollama:11434/v1
+      api_key: local-only
+  - model_name: sw403-16k
+    litellm_params:
+      model: openai/sw403-16k
+      api_base: http://ollama:11434/v1
+      api_key: local-only
+router_settings:
+  num_retries: 0
+litellm_settings:
+  telemetry: false
+  request_timeout: 600

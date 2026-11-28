@@ -1,0 +1,39 @@
+name: sw403
+services:
+  ollama:
+    profiles: [managed-ollama]
+    image: ollama/ollama@sha256:41cac4de8913952adc161777b5a241eaed84d49f2663e0f280ed960198beb099
+    environment:
+      OLLAMA_NUM_PARALLEL: 1
+      OLLAMA_MAX_LOADED_MODELS: 1
+    volumes:
+      - ollama-models:/root/.ollama
+    ports:
+      - 127.0.0.1:11434:11434
+    networks: [inference]
+  litellm:
+    image: sw403-litellm:1.108.3
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+      target: proxy
+    ports:
+      - 127.0.0.1:44003:4000
+    networks: [sandbox, inference]
+  agent:
+    profiles: [build-agent]
+    image: sw403-agent:1.64.1
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+      target: agent
+    networks: [sandbox]
+networks:
+  sandbox:
+    name: sw403-jobs
+    internal: true
+  inference:
+    name: sw403-inference
+    external: true
+volumes:
+  ollama-models:
