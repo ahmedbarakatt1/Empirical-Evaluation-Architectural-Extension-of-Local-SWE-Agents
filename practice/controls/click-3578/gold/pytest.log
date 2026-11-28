@@ -1,0 +1,231 @@
+Processing /tmp/repo
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: click
+  Building wheel for click (pyproject.toml): started
+  Building wheel for click (pyproject.toml): finished with status 'done'
+  Created wheel for click: filename=click-8.4.2.dev0-py3-none-any.whl size=119865 sha256=291a975f1e9027e0e1e42cc64f9095c6bad9a061c248d4b9c6dc9aa88239797e
+  Stored in directory: /tmp/pip-ephem-wheel-cache-eno7tmec/wheels/82/2c/4a/3604515d8fa4245e3afcc48a9a77fcfd9d1838224433f78411
+Successfully built click
+Installing collected packages: click
+Successfully installed click-8.4.2.dev0
+........................................................................ [  4%]
+........................................................................ [  8%]
+............................................................x........... [ 12%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 47%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+..............................sssssssssssssssssssss................ss... [ 77%]
+........................................................................ [ 81%]
+........................................................................ [ 85%]
+.........................................s.............................. [ 89%]
+........................................................................ [ 94%]
+...FFF...FFF...FFF...FFF...FFF...............FFF...FFF...FFF............ [ 98%]
+...........................                                              [100%]
+=================================== FAILURES ===================================
+_______________________ test_echo_via_pager[test0-less] ________________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Plain string argument'
+E   assert '' == 'just text\n'
+E     
+E     - just text
+_______________________ test_echo_via_pager[test0- less] _______________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Plain string argument'
+E   assert '' == 'just text\n'
+E     
+E     - just text
+______________________ test_echo_via_pager[test0- less ] _______________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Plain string argument'
+E   assert '' == 'just text\n'
+E     
+E     - just text
+_______________________ test_echo_via_pager[test1-less] ________________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Iterable argument'
+E   assert '' == 'iterable\n'
+E     
+E     - iterable
+_______________________ test_echo_via_pager[test1- less] _______________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Iterable argument'
+E   assert '' == 'iterable\n'
+E     
+E     - iterable
+______________________ test_echo_via_pager[test1- less ] _______________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Iterable argument'
+E   assert '' == 'iterable\n'
+E     
+E     - iterable
+_______________________ test_echo_via_pager[test2-less] ________________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Generator function argument'
+E   assert '' == 'abcabc\n'
+E     
+E     - abcabc
+_______________________ test_echo_via_pager[test2- less] _______________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Generator function argument'
+E   assert '' == 'abcabc\n'
+E     
+E     - abcabc
+______________________ test_echo_via_pager[test2- less ] _______________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Generator function argument'
+E   assert '' == 'abcabc\n'
+E     
+E     - abcabc
+_______________________ test_echo_via_pager[test3-less] ________________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'String generator argument'
+E   assert '' == 'abcabc\n'
+E     
+E     - abcabc
+_______________________ test_echo_via_pager[test3- less] _______________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'String generator argument'
+E   assert '' == 'abcabc\n'
+E     
+E     - abcabc
+______________________ test_echo_via_pager[test3- less ] _______________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'String generator argument'
+E   assert '' == 'abcabc\n'
+E     
+E     - abcabc
+_______________________ test_echo_via_pager[test4-less] ________________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Number generator expression argument'
+E   assert '' == '012345\n'
+E     
+E     - 012345
+_______________________ test_echo_via_pager[test4- less] _______________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Number generator expression argument'
+E   assert '' == '012345\n'
+E     
+E     - 012345
+______________________ test_echo_via_pager[test4- less ] _______________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Number generator expression argument'
+E   assert '' == '012345\n'
+E     
+E     - 012345
+_______________________ test_echo_via_pager[test7-less] ________________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Keyboard interrupt should not terminate the pager'
+E   assert '' == 'output_befor...ard_interrupt'
+E     
+E     - output_before_keyboard_interrupt
+_______________________ test_echo_via_pager[test7- less] _______________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Keyboard interrupt should not terminate the pager'
+E   assert '' == 'output_befor...ard_interrupt'
+E     
+E     - output_before_keyboard_interrupt
+______________________ test_echo_via_pager[test7- less ] _______________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Keyboard interrupt should not terminate the pager'
+E   assert '' == 'output_befor...ard_interrupt'
+E     
+E     - output_before_keyboard_interrupt
+_______________________ test_echo_via_pager[test8-less] ________________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Writing to stdout during generator execution'
+E   assert '' == 'testtest\n'
+E     
+E     - testtest
+_______________________ test_echo_via_pager[test8- less] _______________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Writing to stdout during generator execution'
+E   assert '' == 'testtest\n'
+E     
+E     - testtest
+______________________ test_echo_via_pager[test8- less ] _______________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Writing to stdout during generator execution'
+E   assert '' == 'testtest\n'
+E     
+E     - testtest
+_______________________ test_echo_via_pager[test9-less] ________________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Writing to stderr during generator execution'
+E   assert '' == 'testtest\n'
+E     
+E     - testtest
+_______________________ test_echo_via_pager[test9- less] _______________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Writing to stderr during generator execution'
+E   assert '' == 'testtest\n'
+E     
+E     - testtest
+______________________ test_echo_via_pager[test9- less ] _______________________
+tests/test_utils.py:448: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Writing to stderr during generator execution'
+E   assert '' == 'testtest\n'
+E     
+E     - testtest
+--------------------- generated xml file: /tmp/results.xml ---------------------
+=========================== short test summary info ============================
+FAILED tests/test_utils.py::test_echo_via_pager[test0-less] - AssertionError:...
+FAILED tests/test_utils.py::test_echo_via_pager[test0- less] - AssertionError...
+FAILED tests/test_utils.py::test_echo_via_pager[test0- less ] - AssertionErro...
+FAILED tests/test_utils.py::test_echo_via_pager[test1-less] - AssertionError:...
+FAILED tests/test_utils.py::test_echo_via_pager[test1- less] - AssertionError...
+FAILED tests/test_utils.py::test_echo_via_pager[test1- less ] - AssertionErro...
+FAILED tests/test_utils.py::test_echo_via_pager[test2-less] - AssertionError:...
+FAILED tests/test_utils.py::test_echo_via_pager[test2- less] - AssertionError...
+FAILED tests/test_utils.py::test_echo_via_pager[test2- less ] - AssertionErro...
+FAILED tests/test_utils.py::test_echo_via_pager[test3-less] - AssertionError:...
+FAILED tests/test_utils.py::test_echo_via_pager[test3- less] - AssertionError...
+FAILED tests/test_utils.py::test_echo_via_pager[test3- less ] - AssertionErro...
+FAILED tests/test_utils.py::test_echo_via_pager[test4-less] - AssertionError:...
+FAILED tests/test_utils.py::test_echo_via_pager[test4- less] - AssertionError...
+FAILED tests/test_utils.py::test_echo_via_pager[test4- less ] - AssertionErro...
+FAILED tests/test_utils.py::test_echo_via_pager[test7-less] - AssertionError:...
+FAILED tests/test_utils.py::test_echo_via_pager[test7- less] - AssertionError...
+FAILED tests/test_utils.py::test_echo_via_pager[test7- less ] - AssertionErro...
+FAILED tests/test_utils.py::test_echo_via_pager[test8-less] - AssertionError:...
+FAILED tests/test_utils.py::test_echo_via_pager[test8- less] - AssertionError...
+FAILED tests/test_utils.py::test_echo_via_pager[test8- less ] - AssertionErro...
+FAILED tests/test_utils.py::test_echo_via_pager[test9-less] - AssertionError:...
+FAILED tests/test_utils.py::test_echo_via_pager[test9- less] - AssertionError...
+FAILED tests/test_utils.py::test_echo_via_pager[test9- less ] - AssertionErro...
+24 failed, 1634 passed, 24 skipped, 31000 deselected, 1 xfailed in 25.80s

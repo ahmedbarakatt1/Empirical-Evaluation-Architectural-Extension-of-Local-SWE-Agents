@@ -1,0 +1,329 @@
+Processing /tmp/repo
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: click
+  Building wheel for click (pyproject.toml): started
+  Building wheel for click (pyproject.toml): finished with status 'done'
+  Created wheel for click: filename=click-8.6.0.dev0-py3-none-any.whl size=129951 sha256=cc9254b34ef80aeecae167976d0ecc75cd894cc280b525c9db19bdc5352050bb
+  Stored in directory: /tmp/pip-ephem-wheel-cache-bl2n7kcz/wheels/82/2c/4a/3604515d8fa4245e3afcc48a9a77fcfd9d1838224433f78411
+Successfully built click
+Installing collected packages: click
+Successfully installed click-8.6.0.dev0
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+..................................................x..................... [ 13%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 24%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+....FFF.F.......FFFFFF.................................................. [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+..........................................................ssssssssssssss [ 65%]
+sssssss..................ss............................................. [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+.......................................................s................ [ 76%]
+........................................................................ [ 78%]
+...........FFF...FFF...FFF...FFF...FFF...............FFF...FFF...FFF.... [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+...........................................................              [100%]
+=================================== FAILURES ===================================
+______________ test_wrap_text_keeps_words_whole[hyphenated-word] _______________
+tests/test_formatting.py:527: in test_wrap_text_keeps_words_whole
+    assert click.formatting.wrap_text(text, width).splitlines() == expected
+E   AssertionError: assert ['Add --avoid...untry roads.'] == ['Add', '--av...ry', 'roads.']
+E     
+E     At index 0 diff: 'Add --avoid-' != 'Add'
+E     Right contains one more item: 'roads.'
+E     Use -v to get more diff
+_________________ test_wrap_text_keeps_words_whole[long-word] __________________
+tests/test_formatting.py:527: in test_wrap_text_keeps_words_whole
+    assert click.formatting.wrap_text(text, width).splitlines() == expected
+E   AssertionError: assert ['Visit Llan'...in', 'Wales.'] == ['Visit', 'Ll..., 'in Wales.']
+E     
+E     At index 0 diff: 'Visit Llan' != 'Visit'
+E     Left contains one more item: 'Wales.'
+E     Use -v to get more diff
+______________ test_wrap_text_keeps_words_whole[styled-long-word] ______________
+tests/test_formatting.py:527: in test_wrap_text_keeps_words_whole
+    assert click.formatting.wrap_text(text, width).splitlines() == expected
+E   AssertionError: assert ['Visit \x1b[...in', 'Wales.'] == ['Visit', '\x..., 'in Wales.']
+E     
+E     At index 0 diff: 'Visit \x1b[31mLlan' != 'Visit'
+E     Left contains one more item: 'Wales.'
+E     Use -v to get more diff
+__________ test_wrap_under_indent_wider_than_width_returns[wrap_text] __________
+tests/test_formatting.py:557: in test_wrap_under_indent_wider_than_width_returns
+    assert not thread.is_alive(), "wrapping did not return"
+E   AssertionError: wrapping did not return
+E   assert not True
+E    +  where True = is_alive()
+E    +    where is_alive = <Thread(Thread-1 (<lambda>), started daemon 139750181914304)>.is_alive
+__ test_help_formatter_write_usage_keeps_arguments_whole[hyphenated-options] ___
+tests/test_formatting.py:710: in test_help_formatter_write_usage_keeps_arguments_whole
+    assert [line.rstrip() for line in f.getvalue().splitlines()] == expected
+E   AssertionError: assert ['Usage: fore...point-offset'] == ['Usage: fore...point-offset']
+E     
+E     At index 1 diff: '                --wind-speed-unit --rain-gauge-location --cloud-' != '                --wind-speed-unit --rain-gauge-location'
+E     Use -v to get more diff
+_ test_help_formatter_write_usage_keeps_arguments_whole[argument-wider-than-line] _
+tests/test_formatting.py:710: in test_help_formatter_write_usage_keeps_arguments_whole
+    assert [line.rstrip() for line in f.getvalue().splitlines()] == expected
+E   AssertionError: assert ['Usage: fore...erature CITY'] == ['Usage: fore...        CITY']
+E     
+E     At index 0 diff: 'Usage: forecast [OPTIONS] --minimum-' != 'Usage: forecast [OPTIONS]'
+E     Right contains one more item: '                CITY'
+E     Use -v to get more diff
+_ test_help_formatter_write_usage_keeps_arguments_whole[arguments-below-program-name] _
+tests/test_formatting.py:710: in test_help_formatter_write_usage_keeps_arguments_whole
+    assert [line.rstrip() for line in f.getvalue().splitlines()] == expected
+E   AssertionError: assert ['Usage: fore...  ightl', ...] == ['Usage: fore...        CITY']
+E     
+E     At index 1 diff: '           [OPTI' != '           [OPTIONS]'
+E     Left contains 6 more items, first extra item: '           mum-n'
+E     Use -v to get more diff
+______________ test_help_formatter_keeps_words_whole[write_usage] ______________
+tests/test_formatting.py:729: in test_help_formatter_keeps_words_whole
+    assert f.getvalue().split()[-len(words) :] == words
+E   AssertionError: assert ['Llan', 'fai...l', 'by', ...] == ['Add', '--av...l', 'by', ...]
+E     
+E     At index 0 diff: 'Llan' != 'Add'
+E     Use -v to get more diff
+______________ test_help_formatter_keeps_words_whole[write_text] _______________
+tests/test_formatting.py:729: in test_help_formatter_keeps_words_whole
+    assert f.getvalue().split()[-len(words) :] == words
+E   AssertionError: assert ['motorways',...l', 'by', ...] == ['Add', '--av...l', 'by', ...]
+E     
+E     At index 0 diff: 'motorways' != 'Add'
+E     Use -v to get more diff
+_______________ test_help_formatter_keeps_words_whole[write_dl] ________________
+tests/test_formatting.py:729: in test_help_formatter_keeps_words_whole
+    assert f.getvalue().split()[-len(words) :] == words
+E   AssertionError: assert ['to', 'visit...l', 'by', ...] == ['Add', '--av...l', 'by', ...]
+E     
+E     At index 0 diff: 'to' != 'Add'
+E     Use -v to get more diff
+_______________________ test_echo_via_pager[test0-less] ________________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Plain string argument'
+E   assert '' == 'just text\n'
+E     
+E     - just text
+_______________________ test_echo_via_pager[test0- less] _______________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Plain string argument'
+E   assert '' == 'just text\n'
+E     
+E     - just text
+______________________ test_echo_via_pager[test0- less ] _______________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Plain string argument'
+E   assert '' == 'just text\n'
+E     
+E     - just text
+_______________________ test_echo_via_pager[test1-less] ________________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Iterable argument'
+E   assert '' == 'iterable\n'
+E     
+E     - iterable
+_______________________ test_echo_via_pager[test1- less] _______________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Iterable argument'
+E   assert '' == 'iterable\n'
+E     
+E     - iterable
+______________________ test_echo_via_pager[test1- less ] _______________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Iterable argument'
+E   assert '' == 'iterable\n'
+E     
+E     - iterable
+_______________________ test_echo_via_pager[test2-less] ________________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Generator function argument'
+E   assert '' == 'abcabc\n'
+E     
+E     - abcabc
+_______________________ test_echo_via_pager[test2- less] _______________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Generator function argument'
+E   assert '' == 'abcabc\n'
+E     
+E     - abcabc
+______________________ test_echo_via_pager[test2- less ] _______________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Generator function argument'
+E   assert '' == 'abcabc\n'
+E     
+E     - abcabc
+_______________________ test_echo_via_pager[test3-less] ________________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'String generator argument'
+E   assert '' == 'abcabc\n'
+E     
+E     - abcabc
+_______________________ test_echo_via_pager[test3- less] _______________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'String generator argument'
+E   assert '' == 'abcabc\n'
+E     
+E     - abcabc
+______________________ test_echo_via_pager[test3- less ] _______________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'String generator argument'
+E   assert '' == 'abcabc\n'
+E     
+E     - abcabc
+_______________________ test_echo_via_pager[test4-less] ________________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Number generator expression argument'
+E   assert '' == '012345\n'
+E     
+E     - 012345
+_______________________ test_echo_via_pager[test4- less] _______________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Number generator expression argument'
+E   assert '' == '012345\n'
+E     
+E     - 012345
+______________________ test_echo_via_pager[test4- less ] _______________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Number generator expression argument'
+E   assert '' == '012345\n'
+E     
+E     - 012345
+_______________________ test_echo_via_pager[test7-less] ________________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Keyboard interrupt should not terminate the pager'
+E   assert '' == 'output_befor...ard_interrupt'
+E     
+E     - output_before_keyboard_interrupt
+_______________________ test_echo_via_pager[test7- less] _______________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Keyboard interrupt should not terminate the pager'
+E   assert '' == 'output_befor...ard_interrupt'
+E     
+E     - output_before_keyboard_interrupt
+______________________ test_echo_via_pager[test7- less ] _______________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Keyboard interrupt should not terminate the pager'
+E   assert '' == 'output_befor...ard_interrupt'
+E     
+E     - output_before_keyboard_interrupt
+_______________________ test_echo_via_pager[test8-less] ________________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Writing to stdout during generator execution'
+E   assert '' == 'testtest\n'
+E     
+E     - testtest
+_______________________ test_echo_via_pager[test8- less] _______________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Writing to stdout during generator execution'
+E   assert '' == 'testtest\n'
+E     
+E     - testtest
+______________________ test_echo_via_pager[test8- less ] _______________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Writing to stdout during generator execution'
+E   assert '' == 'testtest\n'
+E     
+E     - testtest
+_______________________ test_echo_via_pager[test9-less] ________________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Writing to stderr during generator execution'
+E   assert '' == 'testtest\n'
+E     
+E     - testtest
+_______________________ test_echo_via_pager[test9- less] _______________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Writing to stderr during generator execution'
+E   assert '' == 'testtest\n'
+E     
+E     - testtest
+______________________ test_echo_via_pager[test9- less ] _______________________
+tests/test_utils/test_echo_via_pager.py:182: in test_echo_via_pager
+    assert pager == expected_pager, (
+E   AssertionError: Unexpected pager output in test case 'Writing to stderr during generator execution'
+E   assert '' == 'testtest\n'
+E     
+E     - testtest
+--------------------- generated xml file: /tmp/results.xml ---------------------
+=========================== short test summary info ============================
+FAILED tests/test_formatting.py::test_wrap_text_keeps_words_whole[hyphenated-word]
+FAILED tests/test_formatting.py::test_wrap_text_keeps_words_whole[long-word]
+FAILED tests/test_formatting.py::test_wrap_text_keeps_words_whole[styled-long-word]
+FAILED tests/test_formatting.py::test_wrap_under_indent_wider_than_width_returns[wrap_text]
+FAILED tests/test_formatting.py::test_help_formatter_write_usage_keeps_arguments_whole[hyphenated-options]
+FAILED tests/test_formatting.py::test_help_formatter_write_usage_keeps_arguments_whole[argument-wider-than-line]
+FAILED tests/test_formatting.py::test_help_formatter_write_usage_keeps_arguments_whole[arguments-below-program-name]
+FAILED tests/test_formatting.py::test_help_formatter_keeps_words_whole[write_usage]
+FAILED tests/test_formatting.py::test_help_formatter_keeps_words_whole[write_text]
+FAILED tests/test_formatting.py::test_help_formatter_keeps_words_whole[write_dl]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-less]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less ]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-less]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less ]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-less]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less ]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-less]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less ]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-less]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less ]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-less]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less ]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-less]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less ]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-less]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less]
+FAILED tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less ]
+34 failed, 2592 passed, 24 skipped, 31000 deselected, 1 xfailed in 150.77s (0:02:30)

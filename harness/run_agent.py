@@ -11,6 +11,7 @@ import sys
 import tempfile
 import time
 import uuid
+from urllib.request import urlopen
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -64,7 +65,17 @@ def execute(args):
     out.mkdir(parents=True, exist_ok=False)
     config = dict(task=task, model=MODELS[args.context], base_url=args.base_url,
                   context=args.context, max_iterations=args.max_iterations)
+    # Record the local server's actual alias digest whenever its loopback port is exposed.
+    digest = None
+    try:
+        with urlopen('http://127.0.0.1:11434/api/tags', timeout=3) as response:
+            tags = json.load(response)['models']
+        digest = next((entry['digest'] for entry in tags
+                       if entry['name'].split(':')[0] == config['model']), None)
+    except (OSError, ValueError, KeyError):
+        pass
     run = {**config, 'instance_id': task['instance_id'], 'image_id': image_id,
+           'ollama_digest': digest,
            'timeout_seconds': args.timeout, 'started_utc': datetime.now(timezone.utc).isoformat(),
            'timed_out': False, 'exit_code': None, 'error': None}
     name = 'sw403-job-' + uuid.uuid4().hex

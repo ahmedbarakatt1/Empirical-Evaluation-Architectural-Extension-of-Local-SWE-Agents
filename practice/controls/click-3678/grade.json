@@ -1,0 +1,24 @@
+{
+  "instance_id": "click-3678",
+  "status": "error",
+  "resolved": null,
+  "image": "sw403-click-tests:1",
+  "base_commit": "8c1a0a7abbc1c36f70d1f65f3604acc46c5ce6ab",
+  "merge_commit": "b67832c2167e5b0ff6764a8c04a0a9087e697b5a",
+  "candidate_sha256": null,
+  "image_id": "sha256:f28f068fe93db41a284311c79b1fcd30b58e9661a1937f5af75d4f146e767569",
+  "hidden_test_patch_sha256": "9378a0efd3da1c574f0bdf46bd44f77e2c67a10cf01312a94e101a31b5663e70",
+  "error": "Hidden tests did not demonstrate red-to-green on the controls.",
+  "counts": {
+    "base": {
+      "failure": 34,
+      "pass": 1868,
+      "skipped": 25
+    },
+    "gold": {
+      "failure": 24,
+      "pass": 1878,
+      "skipped": 25
+    }
+  }
+}

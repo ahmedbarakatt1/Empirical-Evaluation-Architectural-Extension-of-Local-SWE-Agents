@@ -21,6 +21,16 @@ The live-track manifest records each linked issue, merge date, first-parent SHA 
 
 ## Experimental design
 
+| Component | Observed configuration |
+| --- | --- |
+| Host | Dell G15 5510, Intel Core i5-10500H (6 cores / 12 threads), 16,944,734,208 bytes RAM |
+| Graphics | NVIDIA GeForce GTX 1650, 4,096 MiB VRAM. Ollama reports CPU execution for these runs. |
+| Container runtime | Docker Desktop 4.35.1, Engine 27.3.1, Compose 2.29.7; VM memory 8,211,582,976 bytes |
+| Agent | OpenHands SDK and tools 1.64.1, LiteLLM 1.108.3, Ollama 0.9.6 |
+| Base model | Qwen2.5-Coder 1.5B, Q4_K_M, registry SHA-256 `d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668` |
+| Ollama 16K alias | `bb7b04af403878798469a829e9fcfdd95c9859e1c43b5e2a5f1bb983b560a5bf` |
+| Ollama 32K alias | `7eb2fb8cc95f6866b860639010a163be630d017bd12e13d32b2ba3ff67ee73b8` |
+
 ```mermaid
 flowchart LR
   P[Buggy commit + issue] --> A[OpenHands SDK in Docker]

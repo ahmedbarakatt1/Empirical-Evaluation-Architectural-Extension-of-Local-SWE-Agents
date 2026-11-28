@@ -26,8 +26,10 @@ def git(*args, **kwargs):
 def run():
     job = json.loads(Path('/input/job.json').read_text())
     task = job['task']
-    git('-c', 'safe.directory=/input/base.git', 'clone', '--quiet', '--no-tags',
-        '--depth', '1', 'file:///input/base.git', str(WORK))
+    # The read-only host mount has a different UID. The child git-upload-pack
+    # reads the agent user's protected config when cloning via file://.
+    git('config', '--global', '--add', 'safe.directory', '/input/base.git')
+    git('clone', '--quiet', '--no-tags', '--depth', '1', 'file:///input/base.git', str(WORK))
     git('remote', 'remove', 'origin', cwd=WORK)
     head = git('rev-parse', 'HEAD', cwd=WORK, capture_output=True, text=True).stdout.strip()
     if head != task['base_commit']:
